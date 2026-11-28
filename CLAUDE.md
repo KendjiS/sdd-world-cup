@@ -1,147 +1,136 @@
-# PortalCopa26
+## Escopo
 
-## Projeto
+### Capacidades Principais
 
-Portal informativo da Copa do Mundo 2026 focado em consulta de jogos, grupos, seleções, ranking FIFA e simulação de resultados.
-
----
-
-## Tecnologias
-
-- .NET 10 (SDK .NET 10 obrigatório; a versão do SDK é fixada por `global.json` em `src/PortalCopa26/`, pois a máquina também tem o SDK .NET 11)
-- Blazor Web App
-- EF Core
-- SQLite
-- Bootstrap 5
-- JSinterop
-- Chart.js
+- Landing Page
+- Jogos
+- Grupos
+- Seleções
+- Ranking FIFA
+- Simulador
 
 ---
 
-## Arquitetura
+## Organização Funcional
 
-A aplicação será desenvolvida inicialmente em um único projeto Blazor Web App.
+Cada capacidade deverá possuir:
 
-### Organização
+- Componentes próprios
+- Serviços próprios
+- Especificações OpenSpec próprias
 
-- Components (inclui `Components/Pages` para as páginas e `Components/Layout` para os layouts, conforme a convenção do template Blazor Web App)
-- Models
-- Services
-- Data
+Estrutura base:
 
-O código deve ser organizado de forma que permita futura migração para uma arquitetura em camadas sem grandes alterações.
+```text
+Components/Pages/LandingPage
+Components/Pages/Jogos
+Components/Pages/Grupos
+Components/Pages/Selecoes
+Components/Pages/Ranking
+Components/Pages/Simulador
+```
+
+---
+
+## Serviços
+
+Não acessar DbContext diretamente em páginas ou componentes Razor.
+
+Todo acesso aos dados deve ocorrer através de serviços específicos.
+
+Exemplos:
+
+- LandingPageService
+- JogosService
+- GruposService
+- RankingService
+- SimuladorService
+
+---
+
+## Interface
+
+Utilizar Bootstrap 5 como base visual.
+
+Priorizar reutilização dos componentes Bootstrap antes da criação de componentes customizados.
+
+Evitar frameworks CSS adicionais sem necessidade.
 
 ---
 
 ## Visualizações e Gráficos
 
-A Landing Page deverá exibir um gráfico de barras com o Ranking FIFA.
+A Landing Page deverá exibir gráficos utilizando:
 
-- Utilizar Chart.js para renderização dos gráficos
-- Integrar o Chart.js através de JSInterop
-- O gráfico deverá exibir as principais seleções e sua pontuação no ranking FIFA
-- O componente deve ser reutilizável para futuras visualizações estatísticas
+- Chart.js
+- JSInterop
 
----
-
-## Persistência
-
-A aplicação utilizará SQLite através do EF Core.
-
-Além dos dados oficiais da Copa, o banco deverá armazenar:
-
-- Simulações realizadas pelos usuários
-- Resultados simulados dos jogos
-- Classificações geradas a partir das simulações
-
-As simulações devem permanecer disponíveis mesmo após o encerramento da aplicação.
-
-As classificações geradas a partir das simulações serão modeladas e persistidas junto com o Simulador. A fundação da aplicação cria apenas `Simulacao` e `SimulacaoJogo`.
-
-## Fora do Escopo
-
-Não fazem parte da primeira versão:
-
-- Área administrativa
-- Autenticação
-- Autorização
-- Gestão de usuários
-- Integração com APIs externas
-- Atualização automática dos resultados
+Os componentes de gráficos devem ser reutilizáveis para futuras visualizações estatísticas.
 
 ---
 
-## Diretrizes de Desenvolvimento
+## Referências
 
-- Utilizar async/await sempre que aplicável
-- Utilizar injeção de dependência nativa do ASP.NET Core
-- Criar componentes Blazor reutilizáveis
-- Evitar duplicação de código
-- Seguir princípios SOLID quando aplicável
-- Utilizar EF Core como mecanismo de persistência
-- Utilizar SQLite como banco de dados local
-- Utilizar JSInterop apenas quando necessário
-- Priorizar legibilidade e manutenção do código
+Utilizar sempre caminhos relativos.
+
+Exemplos:
+
+```text
+./fontes
+../prototipo
+```
+
+Evitar caminhos absolutos.
 
 ---
 
-## Dados Iniciais
+## Dados Oficiais
 
-Os dados serão carregados através de Seed Data.
+Os dados oficiais do torneio estão definidos nos arquivos da pasta:
 
-### Fonte dos dados
+```text
+./fontes
+```
 
-Os dados oficiais do torneio estão nos arquivos `.txt` da pasta `fontes/` do protótipo (`C:\Users\kendj\wrk\world-cup\prototipo\fontes`), que são a fonte de verdade. Os principais são:
+Arquivos oficiais:
 
-- `copa2026_cidades_sede_estadios.txt` e `copa2026_estadios.txt`: cidades-sede e estádios
-- `copa2026_cabecas-chave.txt`: cabeças de chave
-- `copa2026_grupos.txt`: grupos e seleções
-- `copa2026_fases.txt`: fases do mundial
-- `copa2026_jogos_primeira_fase.txt`: jogos da fase de grupos
-- `copa2026_Jogos_Segunda_fase.txt`, `copa2026_jogos_oitavas.txt`, `copa2026_jogos_quartas.txt`, `copa2026_jogos_semifinal.txt`, `copa2026_jogo_terceiro_lugar.txt`, `copa2026_jogo_final.txt`: jogos do mata-mata
-- `copa2026_selecoes_jogadores.txt`: elencos
-- `copa2026_ranking_fifa.txt`: ranking FIFA
-- `copa2026_regras_negocio.txt` e `Copa2026_Regra_Terceiros_Colocados.txt`: regras de negócio e classificação dos terceiros colocados
-
-De `prototipo/js/site.js` são usados apenas os códigos FIFA das seleções e as participações em Copas dos jogadores. O restante desse arquivo está desatualizado. Os dados são convertidos em JSON por `tools/seed-generator/` e carregados pelo seeder da aplicação.
+- copa2026_cidades_sede_estadios.txt
+- copa2026_cabecas_chave.txt
+- copa2026_grupos.txt
+- copa2026_jogos_primeira_fase.txt
+- copa2026_regras_negocio.txt
+- copa2026_fases.txt
 
 Ao implementar funcionalidades relacionadas ao torneio:
 
 - Não gerar dados fictícios
 - Não inventar confrontos
 - Não criar grupos não definidos
-- Utilizar exclusivamente os dados das fontes acima
+- Utilizar exclusivamente os dados da pasta ./fontes
 
-### Dados previstos
+Dados oficiais previstos:
 
-- Seleções: 48
-- Grupos: 12 (A a L)
-- Estádios: 16
-- Fases: 7
-- Jogadores: elencos das 48 seleções
-- Jogos: 104
+- 48 seleções
+- 12 grupos
+- 16 estádios
+- 6 fases
+- 72 jogos na fase de grupos
+- 102 jogos no total do torneio
 - Ranking FIFA
 
-Total: 104 jogos. O arquivo `copa2026_fases.txt` informa "total de 102 jogos", mas a soma das suas próprias linhas é 104. Vale o total de 104.
+Bandeiras e logotipos poderão ser obtidos através das APIs públicas da FIFA.
 
-### Imagens da FIFA
+---
 
-As bandeiras das seleções poderão ser obtidas pela API pública da FIFA, usando o código FIFA da seleção:
+## OpenSpec
 
-https://api.fifa.com/api/v3/picture/flags-sq-4/MEX
+As mudanças devem:
 
-O logo da FIFA poderá ser obtido pela mesma API:
-
-https://api.fifa.com/api/v3/picture/tournaments-sq-4/285023
-
-## Estrutura Física
-
-Todo o código-fonte da aplicação deverá ser criado dentro da pasta src/ localizada na raiz do workspace atual
-
-Estrutura desejada:
-src/
-└── PortalCopa26
-    ├── PortalCopa26.slnx
-    └── PortalCopa26/
-
-Utilizar o formato de solução com extensão .slnx para o arquivo da solução
+- Manter escopo reduzido por change
+- Cada change deve possuir um objetivo funcional claro
+- Permitir múltiplas tarefas dentro da mesma change
+- Evitar agrupar capacidades não relacionadas em uma única change
+- Priorizar componentes reutilizáveis
+- Evitar alterações não relacionadas ao objetivo da change
+- Seguir as diretrizes definidas neste documento
+- Utilizar as informações da pasta ./fontes como fonte oficial dos dados do torneio
