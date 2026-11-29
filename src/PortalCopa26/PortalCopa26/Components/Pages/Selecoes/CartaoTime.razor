@@ -1,0 +1,27 @@
+@* Card de uma seleção na grade. Abre o modal por clique ou Enter; expõe FocarAsync para devolver o foco ao fechar. *@
+@using PortalCopa26.Models.Dtos
+
+<div class="team-card" role="button" tabindex="0" @ref="elemento"
+     aria-label="@($"{Selecao.Nome}, Grupo {Selecao.Grupo}. Ver elenco")"
+     @onclick="Abrir" @onkeydown="AoTeclar">
+    <BandeiraSelecao CodigoFifa="@Selecao.CodigoFifa" Nome="@Selecao.Nome" Tamanho="lg" />
+    <div class="team-card-name">@Selecao.Nome</div>
+    <div class="team-card-sub">Grupo @Selecao.Grupo · <span class="badge badge-grupo">@Selecao.CodigoFifa</span></div>
+</div>
+
+@code {
+    private ElementReference elemento;
+
+    [Parameter, EditorRequired]
+    public SelecaoResumoDto Selecao { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback<SelecaoResumoDto> OnAbrir { get; set; }
+
+    /// <summary>Coloca o foco no card (usado ao fechar o modal).</summary>
+    public ValueTask FocarAsync() => elemento.FocusAsync();
+
+    private Task Abrir() => OnAbrir.InvokeAsync(Selecao);
+
+    private Task AoTeclar(KeyboardEventArgs e) => e.Key == "Enter" ? Abrir() : Task.CompletedTask;
+}

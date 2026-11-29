@@ -1,0 +1,101 @@
+[
+  {
+    "selecao": "BRA",
+    "nome": "Ederson",
+    "posicao": "Goleiro",
+    "idade": null,
+    "gols": null,
+    "participacoesCopas": 2,
+    "gerado": false
+  },
+  {
+    "selecao": "BRA",
+    "nome": "Marquinhos",
+    "posicao": "Defensor",
+    "idade": null,
+    "gols": null,
+    "participacoesCopas": 3,
+    "gerado": false
+  },
+  {
+    "selecao": "BRA",
+    "nome": "Ibañez",
+    "posicao": "Defensor",
+    "idade": null,
+    "gols": null,
+    "participacoesCopas": 0,
+    "gerado": false
+  },
+  {
+    "selecao": "BRA",
+    "nome": "Casemiro",
+    "posicao": "MeioCampista",
+    "idade": null,
+    "gols": null,
+    "participacoesCopas": 3,
+    "gerado": false
+  },
+  {
+    "selecao": "NZL",
+    "nome": "Noah Thompson",
+    "posicao": "Atacante",
+    "idade": 28,
+    "gols": 0,
+    "participacoesCopas": 0,
+    "gerado": true
+  },
+  {
+    "selecao": "SCO",
+    "nome": "Soctt McKenna",
+    "posicao": "Defensor",
+    "idade": null,
+    "gols": null,
+    "participacoesCopas": 0,
+    "gerado": false
+  },
+  {
+    "selecao": "SCO",
+    "nome": "John McGinn",
+    "posicao": "MeioCampista",
+    "idade": null,
+    "gols": null,
+    "participacoesCopas": 0,
+    "gerado": false
+  },
+  {
+    "selecao": "SCO",
+    "nome": "Kenny McLean",
+    "posicao": "MeioCampista",
+    "idade": null,
+    "gols": null,
+    "participacoesCopas": 0,
+    "gerado": false
+  },
+  {
+    "selecao": "SCO",
+    "nome": "Scott McTominay",
+    "posicao": "MeioCampista",
+    "idade": null,
+    "gols": null,
+    "participacoesCopas": 0,
+    "gerado": false
+  },
+  {
+    "selecao": "USA",
+    "nome": "Mark McKenzie",
+    "posicao": "Defensor",
+    "idade": null,
+    "gols": null,
+    "participacoesCopas": 0,
+    "gerado": false
+  },
+  {
+    "selecao": "USA",
+    "nome": "Caleb Walsh",
+    "posicao": "MeioCampista",
+    "idade": 32,
+    "gols": 3,
+    "participacoesCopas": 0,
+    "gerado": true
+  }
+]

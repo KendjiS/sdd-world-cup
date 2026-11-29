@@ -9,6 +9,8 @@ namespace PortalCopa26.Data.Seed;
 /// Carga inicial idempotente dos dados oficiais da Copa 2026 a partir de
 /// <c>Data/Seed/*.json</c> (gerados por <c>tools/seed-generator</c>).
 /// Cada tabela só é carregada se estiver vazia. Simulações nunca são tocadas.
+/// A única exceção é o complemento de elencos (<see cref="CompletarElencosAsync"/>), que roda
+/// em todo início e só insere complementos ausentes ou remove jogadores gerados.
 /// </summary>
 public class DatabaseSeeder(ILogger<DatabaseSeeder> logger)
 {
@@ -30,14 +32,106 @@ public class DatabaseSeeder(ILogger<DatabaseSeeder> logger)
         carregadas += await SeedTableAsync(context.Jogos, "jogos.json", SeedJogosAsync, context, cancellationToken);
         carregadas += await SeedTableAsync(context.Jogadores, "jogadores.json", SeedJogadoresAsync, context, cancellationToken);
         carregadas += await SeedTableAsync(context.RankingFifa, "ranking.json", SeedRankingAsync, context, cancellationToken);
+        carregadas += await CompletarElencosAsync(context, "jogadores_complementares.json", cancellationToken);
 
         await transaction.CommitAsync(cancellationToken);
 
         if (carregadas == 0)
         {
-            logger.LogInformation("Seed já aplicado: todas as tabelas de dados oficiais já estavam populadas.");
+            logger.LogInformation(
+                "Seed já aplicado: todas as tabelas de dados oficiais já estavam populadas e os elencos já estavam completos.");
         }
     }
+
+    /// <summary>
+    /// Completa os elencos incompletos nas fontes (roda em todo início, inclusive com
+    /// <c>Jogadores</c> já populada). Para cada seleção do arquivo de complementos ou com
+    /// jogadores gerados no banco: (1) insere os complementos oficiais ausentes por nome
+    /// exato; (2) remove os gerados se os oficiais somarem 26 ou mais; (3) senão, insere
+    /// os gerados ausentes até 26. Nunca altera nem remove jogadores oficiais.
+    /// </summary>
+    /// <returns>1 se algum jogador foi inserido ou removido; 0 caso contrário.</returns>
+    private async Task<int> CompletarElencosAsync(PortalCopaDbContext context, string arquivo, CancellationToken ct)
+    {
+        const int elencoMinimo = 26;
+
+        var complementos = (await LerAsync<JogadorSeed>(arquivo, ct)).ToLookup(c => c.Selecao);
+        var selecoes = await context.Selecoes.ToDictionaryAsync(s => s.CodigoFifa, s => s.Id, ct);
+        var comGerados = await context.Jogadores
+            .Where(j => j.Gerado)
+            .Select(j => j.Selecao!.CodigoFifa)
+            .Distinct()
+            .ToListAsync(ct);
+
+        var inseridos = 0;
+        var removidos = 0;
+
+        foreach (var codigo in complementos.Select(g => g.Key).Union(comGerados).Order(StringComparer.Ordinal))
+        {
+            var selecaoId = Resolver(selecoes, codigo, "seleção");
+            var elenco = await context.Jogadores.Where(j => j.SelecaoId == selecaoId).ToListAsync(ct);
+            var nomes = elenco.Select(j => j.Nome).ToHashSet(StringComparer.Ordinal);
+
+            // 1. Complementos oficiais ausentes.
+            foreach (var oficial in complementos[codigo].Where(c => !c.Gerado && !nomes.Contains(c.Nome)))
+            {
+                var jogador = NovoJogador(oficial, selecaoId);
+                context.Jogadores.Add(jogador);
+                elenco.Add(jogador);
+                nomes.Add(oficial.Nome);
+                inseridos++;
+            }
+
+            // 2. Com 26 ou mais oficiais, a seleção não tem gerados.
+            var gerados = elenco.Where(j => j.Gerado).ToList();
+            if (elenco.Count - gerados.Count >= elencoMinimo)
+            {
+                context.Jogadores.RemoveRange(gerados);
+                removidos += gerados.Count;
+                continue;
+            }
+
+            // 3. Gerados ausentes, só até 26.
+            foreach (var gerado in complementos[codigo].Where(c => c.Gerado && !nomes.Contains(c.Nome)))
+            {
+                if (elenco.Count >= elencoMinimo)
+                {
+                    break;
+                }
+
+                var jogador = NovoJogador(gerado, selecaoId);
+                context.Jogadores.Add(jogador);
+                elenco.Add(jogador);
+                nomes.Add(gerado.Nome);
+                inseridos++;
+            }
+        }
+
+        await context.SaveChangesAsync(ct);
+        context.ChangeTracker.Clear();
+
+        if (inseridos == 0 && removidos == 0)
+        {
+            logger.LogInformation("Seed complemento de elencos: elencos já completos, nada alterado.");
+            return 0;
+        }
+
+        logger.LogInformation(
+            "Seed complemento de elencos: {Inseridos} jogadores inseridos e {Removidos} gerados removidos.",
+            inseridos, removidos);
+        return 1;
+    }
+
+    private static Jogador NovoJogador(JogadorSeed d, int selecaoId) => new()
+    {
+        Nome = d.Nome,
+        Posicao = d.Posicao,
+        Idade = d.Idade,
+        Gols = d.Gols,
+        ParticipacoesCopas = d.ParticipacoesCopas,
+        Gerado = d.Gerado,
+        SelecaoId = selecaoId
+    };
 
     private async Task<int> SeedTableAsync<TEntity>(
         DbSet<TEntity> set,
@@ -127,15 +221,7 @@ public class DatabaseSeeder(ILogger<DatabaseSeeder> logger)
         var dados = await LerAsync<JogadorSeed>(arquivo, ct);
         var selecoes = await context.Selecoes.ToDictionaryAsync(s => s.CodigoFifa, s => s.Id, ct);
 
-        context.Jogadores.AddRange(dados.Select(d => new Jogador
-        {
-            Nome = d.Nome,
-            Posicao = d.Posicao,
-            Idade = d.Idade,
-            Gols = d.Gols,
-            ParticipacoesCopas = d.ParticipacoesCopas,
-            SelecaoId = Resolver(selecoes, d.Selecao, "seleção")
-        }));
+        context.Jogadores.AddRange(dados.Select(d => NovoJogador(d, Resolver(selecoes, d.Selecao, "seleção"))));
         return dados.Count;
     }
 
@@ -185,13 +271,15 @@ public class DatabaseSeeder(ILogger<DatabaseSeeder> logger)
         string? DescricaoMandante,
         string? DescricaoVisitante);
 
+    /// <summary>Jogador de <c>jogadores.json</c> ou de <c>jogadores_complementares.json</c>.</summary>
     private sealed record JogadorSeed(
         string Selecao,
         string Nome,
         Posicao Posicao,
-        int Idade,
-        int Gols,
-        int ParticipacoesCopas);
+        int? Idade,
+        int? Gols,
+        int ParticipacoesCopas,
+        bool Gerado = false);
 
     private sealed record RankingSeed(int Posicao, string NomeSelecao, decimal Pontos, string? Selecao);
 }

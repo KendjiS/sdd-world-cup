@@ -1,0 +1,128 @@
+@page "/selecoes"
+@rendermode InteractiveServer
+@using PortalCopa26.Models.Dtos
+@using PortalCopa26.Services
+@inject ISelecaoService SelecaoService
+@inject ILogger<Equipes> Logger
+
+<PageTitle>Equipes — PortalCopa26</PageTitle>
+
+<div class="pc-page">
+    <div class="pc-page-header">
+        <h1>Equipes</h1>
+        <p>48 seleções participantes da Copa do Mundo FIFA 2026</p>
+    </div>
+
+    @if (erroCarga)
+    {
+        <p class="pc-empty" role="alert">Não foi possível carregar as seleções. Recarregue a página para tentar novamente.</p>
+    }
+    else if (selecoes is null)
+    {
+        <p class="pc-empty" role="status">Carregando seleções…</p>
+    }
+    else
+    {
+        <div class="pc-toolbar">
+            <FiltroTime Grupos="grupos" @bind-Texto="texto" @bind-Grupo="grupo" />
+        </div>
+
+        @if (Visiveis.Count == 0)
+        {
+            <p class="pc-empty" role="status">Nenhuma seleção encontrada.</p>
+        }
+        else
+        {
+            <div class="team-grid">
+                @foreach (var selecao in Visiveis)
+                {
+                    <CartaoTime @key="selecao.CodigoFifa" @ref="cartoes[selecao.CodigoFifa]"
+                                Selecao="selecao" OnAbrir="AbrirAsync" />
+                }
+            </div>
+        }
+    }
+</div>
+
+@if (aberta is not null)
+{
+    <ModalTime Selecao="aberta" Elenco="elenco" ErroElenco="erroElenco" OnFechar="Fechar" />
+}
+
+@code {
+    private static readonly IReadOnlyList<string> grupos = [.. "ABCDEFGHIJKL".Select(c => c.ToString())];
+
+    private readonly Dictionary<string, CartaoTime> cartoes = [];
+
+    private IReadOnlyList<SelecaoBuscavel>? selecoes;
+    private bool erroCarga;
+    private string? texto;
+    private string? grupo;
+
+    private SelecaoResumoDto? aberta;
+    private IReadOnlyList<JogadorDto>? elenco;
+    private bool erroElenco;
+    private string? focarCartao;
+
+    private IReadOnlyList<SelecaoResumoDto> Visiveis => FiltroSelecoes.Aplicar(selecoes ?? [], texto, grupo);
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            // Nome normalizado calculado uma única vez, e não a cada tecla.
+            selecoes = FiltroSelecoes.Preparar(await SelecaoService.ObterSelecoesAsync());
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Falha ao carregar as seleções.");
+            erroCarga = true;
+        }
+    }
+
+    private async Task AbrirAsync(SelecaoResumoDto selecao)
+    {
+        aberta = selecao;
+        elenco = null;
+        erroElenco = false;
+        StateHasChanged();
+
+        try
+        {
+            var carregado = await SelecaoService.ObterElencoAsync(selecao.CodigoFifa);
+            if (aberta?.CodigoFifa == selecao.CodigoFifa)
+            {
+                elenco = carregado;
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Falha ao carregar o elenco de {CodigoFifa}.", selecao.CodigoFifa);
+            if (aberta?.CodigoFifa == selecao.CodigoFifa)
+            {
+                erroElenco = true;
+            }
+        }
+    }
+
+    private void Fechar()
+    {
+        focarCartao = aberta?.CodigoFifa;
+        aberta = null;
+        elenco = null;
+        erroElenco = false;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Devolve o foco ao card que abriu o modal.
+        if (focarCartao is { } codigo)
+        {
+            focarCartao = null;
+            if (cartoes.TryGetValue(codigo, out var cartao))
+            {
+                await cartao.FocarAsync();
+            }
+        }
+    }
+}

@@ -12,6 +12,10 @@ Fontes de verdade: prototipo/fontes/*.txt.
 De prototipo/js/site.js são usados apenas os códigos FIFA por grupo (validação
 cruzada) e o campo `copas` dos jogadores.
 
+Elencos com menos de 26 jogadores são completados em jogadores_complementares.json:
+primeiro com os convocados ausentes de selecoes_jogadores_convocados.txt e, só no que
+faltar, com jogadores gerados (semente fixa 2026, marcados com "gerado": true).
+
 O script falha (exit code 1) se encontrar seleção ou cidade sem mapeamento, ou se
 as contagens esperadas (12 grupos, 48 seleções, 16 estádios, 104 jogos, 98 entradas
 de ranking) não forem atingidas.
@@ -20,6 +24,7 @@ de ranking) não forem atingidas.
 from __future__ import annotations
 
 import json
+import random
 import re
 import sys
 import unicodedata
@@ -388,6 +393,148 @@ def ler_jogadores(fontes: Path, copas: dict[str, dict[str, int]]) -> tuple[list[
     return jogadores, com_copas
 
 
+# --------------------------------------------------------------------------- #
+# Complementos de elencos incompletos (change criar-selecoes, design D6)
+# --------------------------------------------------------------------------- #
+
+ELENCO_MINIMO = 26
+
+# Rótulos de posição usados em selecoes_jogadores_convocados.txt.
+POSICAO_CONVOCADOS = {
+    "goleiros": "Goleiro",
+    "defensores": "Defensor",
+    "meio-campistas": "MeioCampista",
+    "atacantes": "Atacante",
+    # Variações presentes na fonte (Turquia e França, que não são completadas).
+    "meio-campeistas": "MeioCampista",
+    "volantes": "MeioCampista",
+}
+
+# Distribuição-alvo para escolher a posição de um jogador gerado (3/9/8/6 = 26).
+# A ordem do dicionário decide os empates: Goleiro, Defensor, Meio-campista, Atacante.
+DISTRIBUICAO_ALVO = {"Goleiro": 3, "Defensor": 9, "MeioCampista": 8, "Atacante": 6}
+
+# Pares (seleção, nome normalizado) que colidem sem acento mas são jogadores distintos.
+# BRA: "Ederson" (goleiro, Fenerbahçe) e "Éderson" (meio-campista, Atalanta).
+COLISOES_PERMITIDAS = {("BRA", "ederson")}
+
+# Item "Nome (Clube)" de uma lista de convocados. Tolera vírgula ausente entre itens
+# (ex.: linha da Nova Zelândia) e o separador " e " no meio da lista (ex.: Brasil).
+ITEM_CONVOCADO = re.compile(r"([^,()]+?)\s*\(([^)]*)\)")
+
+# Nomes para os jogadores gerados (exceção registrada na proposal da change).
+NOMES_GERADOS = {
+    "USA": (
+        ["Tyler", "Jordan", "Ethan", "Caleb", "Logan", "Mason", "Owen", "Wyatt"],
+        ["Bennett", "Carter", "Hayes", "Morgan", "Parker", "Sullivan", "Walsh", "Fisher"],
+    ),
+    "NZL": (
+        ["Liam", "Noah", "Oliver", "Jack", "Hamish", "Lachlan", "Riley", "Cooper"],
+        ["Anderson", "Campbell", "Mitchell", "Reid", "Stewart", "Thompson", "Walker", "Young"],
+    ),
+}
+
+
+def ler_convocados(fontes: Path) -> dict[str, list[dict]]:
+    """codigo -> [{nome, posicao}] na ordem do arquivo de convocados."""
+    origem = "selecoes_jogadores_convocados.txt"
+    convocados: dict[str, list[dict]] = {}
+    atual: str | None = None
+    for bruta in ler(fontes / origem):
+        linha = bruta.strip()
+        if not linha:
+            continue
+        if not bruta[:1].isspace():
+            # Cabeçalho: "Grupo X", título do arquivo ou nome de seleção.
+            atual = ALIASES_SELECAO.get(normalizar(linha))
+            if atual:
+                convocados.setdefault(atual, [])
+            continue
+        if atual is None or ":" not in linha:
+            continue
+        rotulo, lista = linha.split(":", 1)
+        posicao = POSICAO_CONVOCADOS.get(normalizar(rotulo))
+        if posicao is None:
+            raise ErroSeed(f"Posição desconhecida em {origem}: '{rotulo}'")
+        for item in ITEM_CONVOCADO.finditer(lista):
+            nome = re.sub(r"^(?:e\s+)", "", item.group(1).strip(" .;")).strip()
+            exigir(bool(nome), f"Convocado sem nome em {origem}: '{linha}'")
+            convocados[atual].append({"nome": nome, "posicao": posicao})
+    return convocados
+
+
+def calcular_complementos(
+    jogadores: list[dict],
+    convocados: dict[str, list[dict]],
+    copas: dict[str, dict[str, int]],
+) -> list[dict]:
+    """Complementos oficiais (convocados ausentes) e, só no que faltar, gerados até 26."""
+    elencos: dict[str, list[dict]] = {}
+    for j in jogadores:
+        elencos.setdefault(j["selecao"], []).append(j)
+
+    incompletas = sorted(c for c, e in elencos.items() if len(e) < ELENCO_MINIMO)
+    complementos: list[dict] = []
+    rng = random.Random(2026)
+
+    for codigo in incompletas:
+        exigir(codigo in convocados, f"{codigo}: seleção incompleta sem lista de convocados")
+        nomes = {j["nome"] for j in elencos[codigo]}
+        elenco = list(elencos[codigo])
+
+        # Passo 1: convocados cujo nome exato não está no arquivo principal.
+        for c in convocados[codigo]:
+            if c["nome"] in nomes:
+                continue
+            registro = {
+                "selecao": codigo,
+                "nome": c["nome"],
+                "posicao": c["posicao"],
+                "idade": None,
+                "gols": None,
+                "participacoesCopas": copas.get(codigo, {}).get(normalizar(c["nome"]), 0),
+                "gerado": False,
+            }
+            complementos.append(registro)
+            elenco.append(registro)
+            nomes.add(c["nome"])
+
+        # Passo 2: gerados só no que ainda faltar até 26.
+        while len(elenco) < ELENCO_MINIMO:
+            exigir(codigo in NOMES_GERADOS, f"{codigo}: faltam jogadores e não há nomes para gerar")
+            contagem = {p: sum(1 for j in elenco if j["posicao"] == p) for p in DISTRIBUICAO_ALVO}
+            posicao = max(DISTRIBUICAO_ALVO, key=lambda p: DISTRIBUICAO_ALVO[p] - contagem[p])
+            primeiros, sobrenomes = NOMES_GERADOS[codigo]
+            existentes = {normalizar(n) for n in nomes}
+            while True:
+                nome = f"{rng.choice(primeiros)} {rng.choice(sobrenomes)}"
+                if normalizar(nome) not in existentes:
+                    break
+            registro = {
+                "selecao": codigo,
+                "nome": nome,
+                "posicao": posicao,
+                "idade": rng.randint(20, 34),
+                "gols": rng.randint(0, 3),
+                "participacoesCopas": 0,
+                "gerado": True,
+            }
+            complementos.append(registro)
+            elenco.append(registro)
+            nomes.add(nome)
+
+        # Nenhum nome repetido sem acento, salvo as colisões explicitamente permitidas.
+        vistos: dict[str, int] = {}
+        for j in elenco:
+            chave = normalizar(j["nome"])
+            vistos[chave] = vistos.get(chave, 0) + 1
+        repetidos = sorted(n for n, q in vistos.items() if q > 1 and (codigo, n) not in COLISOES_PERMITIDAS)
+        exigir(not repetidos, f"{codigo}: nomes repetidos no elenco completado: {repetidos}")
+        exigir(len(elenco) >= ELENCO_MINIMO, f"{codigo}: elenco com {len(elenco)} jogadores")
+
+    return complementos
+
+
 def ler_ranking(fontes: Path, participantes: set[str]) -> list[dict]:
     ranking: list[dict] = []
     for linha in ler(fontes / "copa2026_ranking_fifa.txt"):
@@ -477,7 +624,9 @@ def gerar(prototipo: Path, saida: Path) -> None:
             }
         )
 
-    jogadores, com_copas = ler_jogadores(fontes, ler_copas_site_js(site_js))
+    copas = ler_copas_site_js(site_js)
+    jogadores, com_copas = ler_jogadores(fontes, copas)
+    complementos = calcular_complementos(jogadores, ler_convocados(fontes), copas)
     ranking = ler_ranking(fontes, participantes)
 
     # ---- Validações (spec seed-data) ----
@@ -502,6 +651,11 @@ def gerar(prototipo: Path, saida: Path) -> None:
                for j in jogos if j["fase"] not in ("Grupos", "SegundaFase")),
            "Jogos após a Segunda Fase devem usar descrições de vaga")
     exigir({j["selecao"] for j in jogadores} == participantes, "Nem todas as seleções têm elenco")
+    elenco_final: dict[str, int] = {}
+    for j in jogadores + complementos:
+        elenco_final[j["selecao"]] = elenco_final.get(j["selecao"], 0) + 1
+    exigir(all(q >= ELENCO_MINIMO for q in elenco_final.values()), "Seleção com menos de 26 jogadores")
+    exigir(elenco_final["BRA"] == 27, f"Brasil com {elenco_final['BRA']} jogadores (esperado 27)")
     exigir(len(ranking) == 98, f"{len(ranking)} entradas no ranking")
     vinculados = [r["selecao"] for r in ranking if r["selecao"]]
     exigir(len(vinculados) == len(set(vinculados)), "Seleção vinculada a mais de uma entrada do ranking")
@@ -516,6 +670,7 @@ def gerar(prototipo: Path, saida: Path) -> None:
         "estadios.json": estadios,
         "jogos.json": jogos,
         "jogadores.json": jogadores,
+        "jogadores_complementares.json": complementos,
         "ranking.json": ranking,
     }
     for nome, dados in arquivos.items():
@@ -526,6 +681,13 @@ def gerar(prototipo: Path, saida: Path) -> None:
     print(f"Grupos: {len(grupos)} | Seleções: {len(selecoes)} | Estádios: {len(estadios)}")
     print(f"Jogos: {len(jogos)} (grupos {len(jogos_grupos)}, mata-mata {len(jogos_mata)})")
     print(f"Jogadores: {len(jogadores)} ({com_copas} com participações em Copas vindas do site.js)")
+    oficiais = [c for c in complementos if not c["gerado"]]
+    por_selecao = ", ".join(
+        f"{codigo} {sum(1 for c in complementos if c['selecao'] == codigo)}"
+        for codigo in sorted({c["selecao"] for c in complementos})
+    )
+    print(f"Complementos: {len(complementos)} ({len(oficiais)} oficiais, "
+          f"{len(complementos) - len(oficiais)} gerados) | {por_selecao}")
     print(f"Ranking: {len(ranking)} entradas, {len(vinculados)} vinculadas a participantes")
     print(f"Arquivos gravados em {saida.resolve()}")
 

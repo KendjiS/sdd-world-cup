@@ -1,0 +1,57 @@
+@* Tabela de elenco de uma seleção. Reutilizável: recebe os jogadores já ordenados. *@
+@using PortalCopa26.Models.Dtos
+
+<div class="table-responsive">
+    <table class="table table-sm table-hover align-middle mb-0 elenco">
+        <thead>
+            <tr>
+                <th scope="col">Jogador</th>
+                <th scope="col">Posição</th>
+                <th scope="col" class="text-center">Idade</th>
+                <th scope="col" class="text-center">Gols</th>
+                <th scope="col" class="text-center">Copas</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var j in Jogadores)
+            {
+                <tr>
+                    <td>
+                        @j.Nome
+                        @if (j.Gerado)
+                        {
+                            <span class="badge badge-gerado ms-1" title="Jogador gerado para completar o elenco">gerado</span>
+                        }
+                    </td>
+                    <td><span class="pos @ClassePosicao(j.Posicao)">@j.Posicao</span></td>
+                    <td class="text-center">@Exibir(j.Idade)</td>
+                    <td class="text-center gols">@Exibir(j.Gols)</td>
+                    <td class="text-center">@j.ParticipacoesCopas</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (Jogadores.Any(j => j.Gerado))
+{
+    <p class="nota-gerado mt-3 mb-0">
+        <span class="badge badge-gerado">gerado</span>
+        Jogador complementar gerado para completar um elenco oficial incompleto nas fontes. Não é um convocado real.
+    </p>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<JogadorDto> Jogadores { get; set; } = [];
+
+    private static string Exibir(int? valor) => valor?.ToString() ?? "—";
+
+    private static string ClassePosicao(string posicao) => posicao switch
+    {
+        "Goleiro" => "pos-gk",
+        "Defensor" => "pos-df",
+        "Meio-campista" => "pos-mf",
+        _ => "pos-fw",
+    };
+}

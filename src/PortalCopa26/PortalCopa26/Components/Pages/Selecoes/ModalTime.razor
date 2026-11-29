@@ -1,0 +1,70 @@
+@* Modal de uma seleção: marcação do Bootstrap 5 controlada por estado, sem o JavaScript do Bootstrap.
+   Fecha pelo botão, por clique no backdrop ou por Esc. A página cria o componente ao abrir e o descarta ao fechar. *@
+@using PortalCopa26.Models.Dtos
+
+<div class="modal-backdrop fade show"></div>
+<div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="@tituloId"
+     @ref="container" @onclick="Fechar" @onkeydown="AoTeclar">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable" @onclick:stopPropagation="true">
+        <div class="modal-content">
+            <div class="modal-header">
+                <BandeiraSelecao CodigoFifa="@Selecao.CodigoFifa" Nome="@Selecao.Nome" Tamanho="lg" />
+                <div class="ms-3">
+                    <h2 id="@tituloId" class="modal-title">@Selecao.Nome</h2>
+                    <div class="sub">Grupo @Selecao.Grupo · Técnico: @Selecao.Tecnico · @TextoRanking</div>
+                </div>
+                <button type="button" class="btn-close ms-auto" aria-label="Fechar" @onclick="Fechar"></button>
+            </div>
+            <div class="modal-body">
+                @if (ErroElenco)
+                {
+                    <div class="alert alert-warning mb-0" role="alert">Não foi possível carregar o elenco.</div>
+                }
+                else if (Elenco is null)
+                {
+                    <p class="mb-0 text-body-secondary" role="status">
+                        <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Carregando elenco...
+                    </p>
+                }
+                else
+                {
+                    <TabelaElencoTime Jogadores="Elenco" />
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private ElementReference container;
+
+    [Parameter, EditorRequired]
+    public SelecaoResumoDto Selecao { get; set; } = default!;
+
+    /// <summary>Elenco carregado; nulo enquanto carrega.</summary>
+    [Parameter]
+    public IReadOnlyList<JogadorDto>? Elenco { get; set; }
+
+    [Parameter]
+    public bool ErroElenco { get; set; }
+
+    [Parameter]
+    public EventCallback OnFechar { get; set; }
+
+    private string tituloId => $"modal-selecao-{Selecao.CodigoFifa}";
+
+    private string TextoRanking => Selecao.RankingFifa is int posicao ? $"Ranking FIFA #{posicao}" : "Ranking FIFA: —";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Foco no contêiner ao abrir, para que o Esc funcione sem clique prévio.
+        if (firstRender)
+        {
+            await container.FocusAsync();
+        }
+    }
+
+    private Task Fechar() => OnFechar.InvokeAsync();
+
+    private Task AoTeclar(KeyboardEventArgs e) => e.Key == "Escape" ? Fechar() : Task.CompletedTask;
+}

@@ -1,0 +1,31 @@
+/* Portado de .search-bar em ../prototipo/css/site.css. */
+.search-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--pc-card);
+    border: 1px solid var(--pc-border);
+    border-radius: var(--pc-r);
+    padding: 0.5rem 0.9rem;
+    width: 100%;
+    max-width: 320px;
+    transition: border-color 0.15s;
+}
+
+.search-bar:focus-within { border-color: var(--pc-blue); }
+
+.search-bar svg {
+    color: var(--pc-txt-muted);
+    flex-shrink: 0;
+}
+
+.search-bar input {
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--pc-txt);
+    font-size: 0.85rem;
+    width: 100%;
+}
+
+.search-bar input::placeholder { color: var(--pc-txt-muted); }

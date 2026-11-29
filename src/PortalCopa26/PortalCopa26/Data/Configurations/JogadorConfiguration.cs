@@ -11,6 +11,7 @@ public class JogadorConfiguration : IEntityTypeConfiguration<Jogador>
         builder.ToTable("Jogadores");
         builder.Property(j => j.Nome).HasMaxLength(100).IsRequired();
         builder.Property(j => j.Posicao).HasConversion<string>().HasMaxLength(20);
+        builder.Property(j => j.Gerado).HasDefaultValue(false);
 
         builder.HasOne(j => j.Selecao)
             .WithMany(s => s.Jogadores)

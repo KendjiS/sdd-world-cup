@@ -1,0 +1,42 @@
+@* Busca por nome ou código FIFA e filtro por grupo da página Seleções. O estado fica na página. *@
+
+<div class="search-bar">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+    </svg>
+    <input type="search" placeholder="Buscar seleção..." aria-label="Buscar seleção por nome ou código FIFA"
+           value="@Texto" @oninput="AoDigitar" />
+</div>
+
+<div class="filters" role="group" aria-label="Filtrar seleções por grupo">
+    <button type="button" class="filter-btn @(string.IsNullOrEmpty(Grupo) ? "active" : null)"
+            aria-pressed="@(string.IsNullOrEmpty(Grupo) ? "true" : "false")" @onclick="() => Selecionar(null)">Todos</button>
+    @foreach (var codigo in Grupos)
+    {
+        <button type="button" class="filter-btn @(codigo == Grupo ? "active" : null)"
+                aria-pressed="@(codigo == Grupo ? "true" : "false")" @onclick="() => Selecionar(codigo)">Grp @codigo</button>
+    }
+</div>
+
+@code {
+    /// <summary>Códigos dos grupos (A a L).</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<string> Grupos { get; set; } = [];
+
+    [Parameter]
+    public string? Texto { get; set; }
+
+    [Parameter]
+    public EventCallback<string?> TextoChanged { get; set; }
+
+    /// <summary>Grupo ativo; nulo = "Todos".</summary>
+    [Parameter]
+    public string? Grupo { get; set; }
+
+    [Parameter]
+    public EventCallback<string?> GrupoChanged { get; set; }
+
+    private Task AoDigitar(ChangeEventArgs e) => TextoChanged.InvokeAsync(e.Value?.ToString());
+
+    private Task Selecionar(string? codigo) => GrupoChanged.InvokeAsync(codigo);
+}

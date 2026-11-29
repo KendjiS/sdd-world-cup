@@ -44,6 +44,9 @@ internal sealed class BancoDeTeste : IAsyncDisposable
     /// <summary>Serviço de grupos (página Grupos) sobre o mesmo arquivo.</summary>
     public GrupoService CriarGrupos() => new(new FabricaDeContextos(this));
 
+    /// <summary>Serviço de seleções (página Seleções) sobre o mesmo arquivo.</summary>
+    public SelecaoService CriarSelecoes() => new(new FabricaDeContextos(this));
+
     public ValueTask DisposeAsync()
     {
         SqliteConnection.ClearAllPools();

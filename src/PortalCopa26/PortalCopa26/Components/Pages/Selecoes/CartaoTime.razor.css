@@ -1,0 +1,41 @@
+/* Portado de .team-card em ../prototipo/css/site.css. */
+.team-card {
+    background: var(--pc-card);
+    border: 1px solid var(--pc-border);
+    border-radius: var(--pc-r-lg);
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.65rem;
+    height: 100%;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+}
+
+.team-card:hover,
+.team-card:focus-visible {
+    background: var(--pc-card-alt);
+    border-color: var(--pc-blue-lt);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0, 100, 200, 0.15);
+    outline: none;
+}
+
+.team-card-name {
+    font-size: 0.84rem;
+    font-weight: 600;
+}
+
+.team-card-sub {
+    font-size: 0.7rem;
+    color: var(--pc-txt-soft);
+}
+
+.badge-grupo {
+    font-size: 0.6rem;
+    letter-spacing: 0.05em;
+    background: rgba(0, 100, 200, 0.12);
+    color: var(--pc-blue-lt);
+}

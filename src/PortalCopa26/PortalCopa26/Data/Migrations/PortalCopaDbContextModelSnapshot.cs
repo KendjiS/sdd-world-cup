@@ -71,10 +71,15 @@ namespace PortalCopa26.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("Gols")
+                    b.Property<bool>("Gerado")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(false);
+
+                    b.Property<int?>("Gols")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("Idade")
+                    b.Property<int?>("Idade")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Nome")

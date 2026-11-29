@@ -1,0 +1,37 @@
+/* Visual do modal de ../prototipo/css/site.css (.modal-head) sobre a marcação do Bootstrap. */
+.modal-backdrop.show {
+    opacity: 0.75;
+}
+
+.modal-content {
+    background: var(--pc-card);
+    border: 1px solid var(--pc-border);
+    border-radius: 16px;
+    animation: modal-in 0.2s ease;
+}
+
+.modal-header {
+    border-bottom: 1px solid var(--pc-border);
+    padding: 1.25rem 1.5rem;
+}
+
+.modal-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.sub {
+    font-size: 0.75rem;
+    color: var(--pc-gold);
+    margin-top: 0.1rem;
+}
+
+.modal-body {
+    padding: 1.5rem;
+}
+
+@keyframes modal-in {
+    from { opacity: 0; transform: scale(0.96) translateY(8px); }
+    to { opacity: 1; transform: none; }
+}
