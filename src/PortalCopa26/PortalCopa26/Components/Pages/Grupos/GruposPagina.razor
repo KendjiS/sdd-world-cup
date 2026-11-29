@@ -34,6 +34,11 @@
             <GrupoAbas Codigos="codigos" Ativo="grupoAtivo.Codigo" OnSelecionar="SelecionarGrupo" />
         </div>
 
+        @if (erroGravacao)
+        {
+            <div class="alert alert-danger" role="alert">Não foi possível salvar o resultado. Tente novamente.</div>
+        }
+
         <div class="row g-4">
             <div class="col-12 col-lg-7">
                 <div class="d-flex justify-content-end mb-2">
@@ -56,7 +61,26 @@
                     <div class="card-body p-2">
                         @foreach (var jogo in grupoAtivo.Jogos)
                         {
-                            <JogoGrupoLinha @key="jogo.Id" Jogo="jogo" />
+                            @if (jogoEditandoId == jogo.Id)
+                            {
+                                <JogoGrupoEditor @key="jogo.Id"
+                                                 Jogo="jogo"
+                                                 Salvando="gravando"
+                                                 OnSalvar="AoSalvarResultadoAsync"
+                                                 OnCancelar="CancelarEdicao" />
+                            }
+                            else
+                            {
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-grow-1 min-w-0">
+                                        <JogoGrupoLinha @key="jogo.Id" Jogo="jogo" />
+                                    </div>
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-portal ms-1"
+                                            aria-label="@($"Editar resultado: {jogo.Mandante.Nome} x {jogo.Visitante.Nome}")"
+                                            @onclick="() => IniciarEdicao(jogo.Id)">Editar</button>
+                                </div>
+                            }
                         }
                     </div>
                 </section>
@@ -74,6 +98,9 @@
     private GrupoPaginaDto? grupoAtivo;
     private IReadOnlyList<string> codigos = [];
     private bool erroCarga;
+    private int? jogoEditandoId;
+    private bool gravando;
+    private bool erroGravacao;
 
     protected override async Task OnInitializedAsync()
     {
@@ -110,7 +137,46 @@
 
     private void SelecionarGrupo(string codigo)
     {
+        jogoEditandoId = null;
+        erroGravacao = false;
         grupoAtivo = pagina!.Grupos.First(g => g.Codigo == codigo);
         Navigation.NavigateTo($"grupos?grupo={Uri.EscapeDataString(codigo)}", replace: true);
+    }
+
+    private void IniciarEdicao(int jogoId)
+    {
+        erroGravacao = false;
+        jogoEditandoId = jogoId;
+    }
+
+    private void CancelarEdicao() => jogoEditandoId = null;
+
+    /// <summary>
+    /// Grava o resultado e recarrega todo o estado a partir da tabela de jogos. A recarga completa
+    /// atualiza também os destaques de wildcard dos outros grupos. Se a gravação falhar, a página
+    /// mantém a classificação anterior.
+    /// </summary>
+    private async Task AoSalvarResultadoAsync(ResultadoGrupoArgs args)
+    {
+        var codigo = grupoAtivo!.Codigo;
+        gravando = true;
+        erroGravacao = false;
+
+        try
+        {
+            await GrupoService.SalvarResultadoAsync(args.JogoId, args.GolsMandante, args.GolsVisitante);
+            pagina = await GrupoService.ObterPaginaAsync();
+            grupoAtivo = pagina.Grupos.First(g => g.Codigo == codigo);
+            jogoEditandoId = null;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Falha ao gravar o resultado do jogo {JogoId}.", args.JogoId);
+            erroGravacao = true;
+        }
+        finally
+        {
+            gravando = false;
+        }
     }
 }

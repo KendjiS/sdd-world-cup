@@ -45,7 +45,16 @@ public static class ServiceCollectionExtensions
 
         services.AddScoped<ITorneioService, TorneioService>();
         services.AddScoped<IJogoService, JogoService>();
-        services.AddScoped<IGrupoService, GrupoService>();
+        // Interruptor de teste: com Testes:FalhaGravacaoGrupos=true, toda gravação de resultado falha de propósito.
+        if (configuration.GetValue<bool>("Testes:FalhaGravacaoGrupos"))
+        {
+            services.AddScoped<GrupoService>();
+            services.AddScoped<IGrupoService>(sp => new GrupoServiceFalhaSimulada(sp.GetRequiredService<GrupoService>()));
+        }
+        else
+        {
+            services.AddScoped<IGrupoService, GrupoService>();
+        }
         services.AddScoped<IRankingFifaService, RankingFifaService>();
         services.AddSingleton<SimulacaoGravacaoLock>();
         services.AddScoped<FaseGruposConsulta>();

@@ -1,0 +1,160 @@
+@* Editor de resultado oficial de um jogo do grupo: dois campos de gols, validação e Salvar/Limpar/Cancelar.
+   Valida a entrada antes de chamar OnSalvar; a gravação e a recarga da página ficam com o pai. *@
+@using System.Globalization
+@using PortalCopa26.Models.Dtos
+@using PortalCopa26.Services
+
+<div class="jogo-grupo jogo-grupo-editor">
+    <div class="jogo-grupo-lado">
+        <BandeiraSelecao CodigoFifa="@Jogo.Mandante.CodigoFifa" Nome="@Jogo.Mandante.Nome" Tamanho="xs" />
+        <span class="jogo-grupo-nome">@Jogo.Mandante.Nome</span>
+    </div>
+
+    <div class="jogo-grupo-centro">
+        <div class="jogo-grupo-campos">
+            <input type="text"
+                   id="@($"resultado-{Jogo.Id}-m")"
+                   class="form-control form-control-sm gols-campo @(ErroCampoMandante ? "is-invalid" : null)"
+                   inputmode="numeric"
+                   maxlength="2"
+                   autocomplete="off"
+                   placeholder="–"
+                   aria-label="@($"Gols de {Jogo.Mandante.Nome}")"
+                   aria-invalid="@(ErroCampoMandante ? "true" : null)"
+                   disabled="@Salvando"
+                   value="@textoMandante"
+                   @oninput="e => AoDigitar(e.Value?.ToString(), mandante: true)" />
+            <span aria-hidden="true">x</span>
+            <input type="text"
+                   id="@($"resultado-{Jogo.Id}-v")"
+                   class="form-control form-control-sm gols-campo @(ErroCampoVisitante ? "is-invalid" : null)"
+                   inputmode="numeric"
+                   maxlength="2"
+                   autocomplete="off"
+                   placeholder="–"
+                   aria-label="@($"Gols de {Jogo.Visitante.Nome}")"
+                   aria-invalid="@(ErroCampoVisitante ? "true" : null)"
+                   disabled="@Salvando"
+                   value="@textoVisitante"
+                   @oninput="e => AoDigitar(e.Value?.ToString(), mandante: false)" />
+        </div>
+
+        @if (mensagemErro is not null)
+        {
+            <div class="jogo-grupo-erro" role="alert">@mensagemErro</div>
+        }
+
+        <div class="jogo-grupo-acoes">
+            <button type="button" class="btn btn-sm btn-primary" disabled="@Salvando" @onclick="SalvarAsync">Salvar</button>
+            <button type="button" class="btn btn-sm btn-outline-portal" disabled="@Salvando" @onclick="Limpar">Limpar</button>
+            <button type="button" class="btn btn-sm btn-outline-portal" disabled="@Salvando" @onclick="() => OnCancelar.InvokeAsync()">Cancelar</button>
+        </div>
+    </div>
+
+    <div class="jogo-grupo-lado jogo-grupo-visitante">
+        <span class="jogo-grupo-nome">@Jogo.Visitante.Nome</span>
+        <BandeiraSelecao CodigoFifa="@Jogo.Visitante.CodigoFifa" Nome="@Jogo.Visitante.Nome" Tamanho="xs" />
+    </div>
+</div>
+
+@code {
+    public const string MensagemFaixa = "Informe de 0 a 30";
+    public const string MensagemParcial = "Informe os gols das duas seleções";
+
+    [Parameter, EditorRequired]
+    public JogoGrupoDto Jogo { get; set; } = default!;
+
+    /// <summary>Verdadeiro enquanto a gravação do pai está em andamento.</summary>
+    [Parameter]
+    public bool Salvando { get; set; }
+
+    [Parameter]
+    public EventCallback<ResultadoGrupoArgs> OnSalvar { get; set; }
+
+    [Parameter]
+    public EventCallback OnCancelar { get; set; }
+
+    private string textoMandante = string.Empty;
+    private string textoVisitante = string.Empty;
+    private bool ErroCampoMandante;
+    private bool ErroCampoVisitante;
+    private string? mensagemErro;
+
+    protected override void OnInitialized()
+    {
+        textoMandante = Formatar(Jogo.GolsMandante);
+        textoVisitante = Formatar(Jogo.GolsVisitante);
+    }
+
+    private void AoDigitar(string? texto, bool mandante)
+    {
+        if (mandante)
+        {
+            textoMandante = texto ?? string.Empty;
+            ErroCampoMandante = !Ler(textoMandante, out _);
+        }
+        else
+        {
+            textoVisitante = texto ?? string.Empty;
+            ErroCampoVisitante = !Ler(textoVisitante, out _);
+        }
+
+        // Só a faixa inválida aparece durante a digitação; o caso parcial é avisado ao salvar.
+        mensagemErro = ErroCampoMandante || ErroCampoVisitante ? MensagemFaixa : null;
+    }
+
+    private async Task SalvarAsync()
+    {
+        var mandanteValido = Ler(textoMandante, out var golsMandante);
+        var visitanteValido = Ler(textoVisitante, out var golsVisitante);
+        ErroCampoMandante = !mandanteValido;
+        ErroCampoVisitante = !visitanteValido;
+
+        if (!mandanteValido || !visitanteValido)
+        {
+            mensagemErro = MensagemFaixa;
+            return;
+        }
+
+        if ((golsMandante is null) != (golsVisitante is null))
+        {
+            mensagemErro = MensagemParcial;
+            return;
+        }
+
+        mensagemErro = null;
+        await OnSalvar.InvokeAsync(new ResultadoGrupoArgs(Jogo.Id, golsMandante, golsVisitante));
+    }
+
+    private void Limpar()
+    {
+        textoMandante = string.Empty;
+        textoVisitante = string.Empty;
+        ErroCampoMandante = false;
+        ErroCampoVisitante = false;
+        mensagemErro = null;
+    }
+
+    /// <summary>Vazio vira nulo; inteiro de 0 a 30 vira valor; qualquer outro texto é inválido.</summary>
+    private static bool Ler(string texto, out int? valor)
+    {
+        valor = null;
+        var t = texto.Trim();
+
+        if (t.Length == 0)
+        {
+            return true;
+        }
+
+        if (int.TryParse(t, NumberStyles.None, CultureInfo.InvariantCulture, out var gols)
+            && gols is >= PlacarRegras.GolsMinimo and <= PlacarRegras.GolsMaximo)
+        {
+            valor = gols;
+            return true;
+        }
+
+        return false;
+    }
+
+    private static string Formatar(int? valor) => valor?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
+}

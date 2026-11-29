@@ -1,0 +1,58 @@
+.jogo-grupo {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 0.75rem;
+    border-bottom: 1px solid var(--bs-border-color);
+}
+
+.jogo-grupo-lado {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.jogo-grupo-visitante {
+    justify-content: flex-end;
+    text-align: right;
+}
+
+.jogo-grupo-nome {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.jogo-grupo-centro {
+    text-align: center;
+}
+
+.jogo-grupo-campos {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+}
+
+.gols-campo {
+    width: 3.2rem;
+    text-align: center;
+}
+
+.jogo-grupo-erro {
+    margin-top: 0.3rem;
+    font-size: 0.75rem;
+    color: var(--bs-danger);
+}
+
+.jogo-grupo-acoes {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin-top: 0.4rem;
+}

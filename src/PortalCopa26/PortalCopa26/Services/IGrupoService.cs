@@ -13,4 +13,11 @@ public interface IGrupoService
     /// Lê somente os resultados oficiais gravados em Jogos; não lê simulações.
     /// </summary>
     Task<GruposPaginaDto> ObterPaginaAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Grava o resultado oficial de um jogo da fase de grupos, ou remove-o com os dois gols nulos.
+    /// Lança <see cref="ArgumentException"/> para entrada inválida e <see cref="KeyNotFoundException"/>
+    /// quando o jogo não é da fase de grupos.
+    /// </summary>
+    Task SalvarResultadoAsync(int jogoId, int? golsMandante, int? golsVisitante, CancellationToken cancellationToken = default);
 }

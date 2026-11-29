@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using PortalCopa26.Data;
+using PortalCopa26.Models;
 using PortalCopa26.Models.Dtos;
 using PortalCopa26.Services.Classificacao;
 
@@ -52,6 +53,39 @@ public sealed class GrupoService(IDbContextFactory<PortalCopaDbContext> dbFactor
             .ToList();
 
         return new GruposPaginaDto(paginas);
+    }
+
+    /// <summary>
+    /// Grava o resultado oficial de um jogo da fase de grupos, ou remove-o quando os dois gols são nulos.
+    /// Atualiza somente GolsMandante e GolsVisitante, e só nos jogos da fase de grupos.
+    /// </summary>
+    public async Task SalvarResultadoAsync(int jogoId, int? golsMandante, int? golsVisitante, CancellationToken cancellationToken = default)
+    {
+        if ((golsMandante is null) != (golsVisitante is null))
+        {
+            throw new ArgumentException("Informe os gols das duas seleções.");
+        }
+
+        foreach (var gols in new[] { golsMandante, golsVisitante })
+        {
+            if (gols is { } valor && (valor < PlacarRegras.GolsMinimo || valor > PlacarRegras.GolsMaximo))
+            {
+                throw new ArgumentException($"Informe de {PlacarRegras.GolsMinimo} a {PlacarRegras.GolsMaximo}.");
+            }
+        }
+
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+
+        var atualizados = await db.Jogos
+            .Where(j => j.Id == jogoId && j.Fase == Fase.Grupos)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(j => j.GolsMandante, golsMandante)
+                .SetProperty(j => j.GolsVisitante, golsVisitante), cancellationToken);
+
+        if (atualizados == 0)
+        {
+            throw new KeyNotFoundException($"O jogo {jogoId} não é um jogo da fase de grupos.");
+        }
     }
 
     private static SelecaoSimuladorDto ParaSimulador(SelecaoClassificavel s) =>
