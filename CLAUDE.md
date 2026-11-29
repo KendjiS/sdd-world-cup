@@ -76,7 +76,7 @@ Utilizar sempre caminhos relativos.
 Exemplos:
 
 ```text
-../fontes
+./fontes/
 ../prototipo
 ```
 
@@ -89,7 +89,7 @@ Evitar caminhos absolutos.
 Os dados oficiais do torneio estão definidos nos arquivos da pasta:
 
 ```text
-../fontes
+./fontes
 ```
 
 Arquivos oficiais:
@@ -134,3 +134,15 @@ As mudanças devem:
 - Evitar alterações não relacionadas ao objetivo da change
 - Seguir as diretrizes definidas neste documento
 - Utilizar as informações da pasta ../fontes como fonte oficial dos dados do torneio
+
+
+## Documentação Complementar
+
+Antes de implementar funcionalidades relacionadas ao domínio da Copa, consultar:
+
+./docs/RegrasCopa2026.md
+./docs/EstruturaDados.md
+
+Antes de utilizar dados do torneio, consultar os arquivos da pasta fontes
+
+Os arquivos da pasta fontes são a fonte oficial dos dados da Copa do Mundo 2026
