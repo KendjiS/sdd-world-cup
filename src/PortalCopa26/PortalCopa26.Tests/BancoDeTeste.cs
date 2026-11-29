@@ -38,6 +38,12 @@ internal sealed class BancoDeTeste : IAsyncDisposable
     public SimuladorService CriarServico(SimulacaoGravacaoLock? gravacaoLock = null, TimeProvider? relogio = null) =>
         new(new FabricaDeContextos(this), gravacaoLock ?? new SimulacaoGravacaoLock(), relogio ?? TimeProvider.System);
 
+    /// <summary>Leitura compartilhada da fase de grupos sobre o mesmo arquivo.</summary>
+    public FaseGruposConsulta CriarFaseGrupos() => new(new FabricaDeContextos(this));
+
+    /// <summary>Serviço de grupos (página Grupos) sobre o mesmo arquivo.</summary>
+    public GrupoService CriarGrupos() => new(new FabricaDeContextos(this));
+
     public ValueTask DisposeAsync()
     {
         SqliteConnection.ClearAllPools();

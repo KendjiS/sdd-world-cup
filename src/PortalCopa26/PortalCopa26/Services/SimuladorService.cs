@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using PortalCopa26.Data;
 using PortalCopa26.Models;
 using PortalCopa26.Models.Dtos;
+using PortalCopa26.Services.Classificacao;
 
 namespace PortalCopa26.Services;
 
@@ -13,55 +14,14 @@ public sealed class SimuladorService(
     /// <summary>Nome fixo da simulação atual; o visitante não informa nome.</summary>
     public const string NomeSimulacaoAtual = "Simulação atual";
 
-    public const int GolsMinimo = 0;
-    public const int GolsMaximo = 30;
+    /// <summary>Leitura da estrutura da fase de grupos, compartilhada com a página de grupos.</summary>
+    private readonly FaseGruposConsulta fases = new(dbFactory);
 
     public async Task<DadosSimuladorDto> ObterDadosAsync(CancellationToken cancellationToken = default)
     {
+        var fase = await fases.ObterAsync(cancellationToken);
+
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-
-        var ranking = await db.RankingFifa
-            .AsNoTracking()
-            .Where(r => r.SelecaoId != null)
-            .Select(r => new { SelecaoId = r.SelecaoId!.Value, r.Posicao })
-            .ToListAsync(cancellationToken);
-        var posicoes = ranking
-            .GroupBy(r => r.SelecaoId)
-            .ToDictionary(g => g.Key, g => g.Min(r => r.Posicao));
-
-        var selecoes = await db.Selecoes
-            .AsNoTracking()
-            .Select(s => new { s.Id, s.Nome, s.CodigoFifa, s.CabecaDeChave, Grupo = s.Grupo!.Codigo })
-            .ToListAsync(cancellationToken);
-
-        var porId = selecoes.ToDictionary(
-            s => s.Id,
-            s => new SelecaoSimuladorDto(s.Id, s.Nome, s.CodigoFifa, posicoes.TryGetValue(s.Id, out var p) ? p : null));
-
-        // Ordem do seed (fonte oficial), com o cabeça de chave primeiro, como em GrupoService.
-        var grupos = selecoes
-            .GroupBy(s => s.Grupo)
-            .OrderBy(g => g.Key)
-            .Select(g => new GrupoSimuladorDto(
-                g.Key,
-                g.OrderByDescending(s => s.CabecaDeChave).ThenBy(s => s.Id).Select(s => porId[s.Id]).ToList()))
-            .ToList();
-
-        var jogos = await db.Jogos
-            .AsNoTracking()
-            .Where(j => j.Fase == Fase.Grupos && j.SelecaoMandanteId != null && j.SelecaoVisitanteId != null)
-            .OrderBy(j => j.DataHoraUtc)
-            .ThenBy(j => j.Numero)
-            .Select(j => new
-            {
-                j.Id,
-                j.Numero,
-                j.DataHoraUtc,
-                Grupo = j.Grupo!.Codigo,
-                MandanteId = j.SelecaoMandanteId!.Value,
-                VisitanteId = j.SelecaoVisitanteId!.Value,
-            })
-            .ToListAsync(cancellationToken);
 
         var placares = await db.SimulacaoJogos
             .AsNoTracking()
@@ -70,8 +30,12 @@ public sealed class SimuladorService(
             .ToListAsync(cancellationToken);
 
         return new DadosSimuladorDto(
-            grupos,
-            jogos.Select(j => new JogoSimuladorDto(j.Id, j.Numero, j.DataHoraUtc, j.Grupo, porId[j.MandanteId], porId[j.VisitanteId])).ToList(),
+            fase.Grupos
+                .Select(g => new GrupoSimuladorDto(g.Codigo, g.Selecoes.Select(ParaSimulador).ToList()))
+                .ToList(),
+            fase.Jogos
+                .Select(j => new JogoSimuladorDto(j.Id, j.Numero, j.DataHoraUtc, j.Grupo, ParaSimulador(j.Mandante), ParaSimulador(j.Visitante)))
+                .ToList(),
             placares.ToDictionary(p => p.JogoId, p => new PlacarSimuladoDto(p.GolsMandante, p.GolsVisitante)));
     }
 
@@ -167,11 +131,14 @@ public sealed class SimuladorService(
         }
     }
 
+    private static SelecaoSimuladorDto ParaSimulador(SelecaoClassificavel s) =>
+        new(s.Id, s.Nome, s.CodigoFifa, s.PosicaoRanking);
+
     private static void ValidarGols(int? gols, string parametro)
     {
-        if (gols is < GolsMinimo or > GolsMaximo)
+        if (gols is < PlacarRegras.GolsMinimo or > PlacarRegras.GolsMaximo)
         {
-            throw new ArgumentException($"Os gols devem estar entre {GolsMinimo} e {GolsMaximo}.", parametro);
+            throw new ArgumentException($"Os gols devem estar entre {PlacarRegras.GolsMinimo} e {PlacarRegras.GolsMaximo}.", parametro);
         }
     }
 }

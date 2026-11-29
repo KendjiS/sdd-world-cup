@@ -147,7 +147,7 @@
             }
 
             if (int.TryParse(t, NumberStyles.None, CultureInfo.InvariantCulture, out var gols)
-                && gols is >= SimuladorService.GolsMinimo and <= SimuladorService.GolsMaximo)
+                && gols is >= PlacarRegras.GolsMinimo and <= PlacarRegras.GolsMaximo)
             {
                 valor = gols;
                 return true;

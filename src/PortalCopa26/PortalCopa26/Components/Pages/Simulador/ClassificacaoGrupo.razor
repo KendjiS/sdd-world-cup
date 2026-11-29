@@ -14,8 +14,8 @@
     @if (ExibirLegenda)
     {
         <ul class="classificacao-legenda" aria-label="Legenda">
-            <li><span class="badge badge-classificado" aria-hidden="true">C</span> Classificado</li>
-            <li><span class="badge badge-wildcard" aria-hidden="true">W</span> Wildcard</li>
+            <li><span class="badge badge-classificado" aria-hidden="true">C</span> @TextoClassificado</li>
+            <li><span class="badge badge-wildcard" aria-hidden="true">W</span> @TextoWildcard</li>
         </ul>
     }
 
@@ -97,6 +97,14 @@
 
     [Parameter]
     public bool ExibirLegenda { get; set; } = true;
+
+    /// <summary>Texto da legenda para o 1º e o 2º colocados. O padrão é o do simulador.</summary>
+    [Parameter]
+    public string TextoClassificado { get; set; } = "Classificado";
+
+    /// <summary>Texto da legenda para o 3º colocado quando é possível wildcard. O padrão é o do simulador.</summary>
+    [Parameter]
+    public string TextoWildcard { get; set; } = "Wildcard";
 
     private (string Classe, string Texto, string Sigla)? Destaque(int posicao) => posicao switch
     {

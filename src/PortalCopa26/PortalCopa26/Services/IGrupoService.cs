@@ -7,4 +7,10 @@ public interface IGrupoService
 {
     /// <summary>Grupos em ordem alfabética (A a L), cada um com as suas seleções.</summary>
     Task<IReadOnlyList<GrupoResumoDto>> ObterGruposAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Página Grupos: classificação oficial de cada grupo, ranking de terceiros e jogos com o placar oficial.
+    /// Lê somente os resultados oficiais gravados em Jogos; não lê simulações.
+    /// </summary>
+    Task<GruposPaginaDto> ObterPaginaAsync(CancellationToken cancellationToken = default);
 }

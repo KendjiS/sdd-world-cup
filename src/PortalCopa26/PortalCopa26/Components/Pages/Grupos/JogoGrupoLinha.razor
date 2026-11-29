@@ -1,0 +1,33 @@
+@* Jogo de um grupo na página Grupos, somente leitura: bandeiras, horário de Brasília, estádio e placar oficial ou "—". *@
+@using System.Globalization
+@using PortalCopa26.Models.Dtos
+
+<div class="jogo-grupo">
+    <div class="jogo-grupo-lado">
+        <BandeiraSelecao CodigoFifa="@Jogo.Mandante.CodigoFifa" Nome="@Jogo.Mandante.Nome" Tamanho="xs" />
+        <span class="jogo-grupo-nome">@Jogo.Mandante.Nome</span>
+    </div>
+
+    <div class="jogo-grupo-centro">
+        <div class="jogo-grupo-placar" aria-label="@(Placar is null ? "Sem resultado" : Placar)">@(Placar ?? "—")</div>
+        <div class="jogo-grupo-meta">
+            @Jogo.DataHoraBrasilia.ToString("HH:mm", CultureInfo.InvariantCulture) · @Jogo.Estadio · @Jogo.Cidade
+        </div>
+    </div>
+
+    <div class="jogo-grupo-lado jogo-grupo-visitante">
+        <span class="jogo-grupo-nome">@Jogo.Visitante.Nome</span>
+        <BandeiraSelecao CodigoFifa="@Jogo.Visitante.CodigoFifa" Nome="@Jogo.Visitante.Nome" Tamanho="xs" />
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public JogoGrupoDto Jogo { get; set; } = default!;
+
+    /// <summary>Placar oficial "gols x gols", ou nulo quando o resultado não está completo.</summary>
+    private string? Placar =>
+        Jogo.GolsMandante is { } mandante && Jogo.GolsVisitante is { } visitante
+            ? $"{mandante} x {visitante}"
+            : null;
+}

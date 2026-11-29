@@ -1,0 +1,116 @@
+@page "/grupos"
+@rendermode InteractiveServer
+@using System.Globalization
+@using PortalCopa26.Components.Pages.Simulador
+@using PortalCopa26.Models.Dtos
+@using PortalCopa26.Services
+@inject IGrupoService GrupoService
+@inject NavigationManager Navigation
+@inject ILogger<GruposPagina> Logger
+
+<PageTitle>Grupos — PortalCopa26</PageTitle>
+
+<div class="pc-page">
+    <div class="pc-page-header">
+        <h1>Grupos</h1>
+        <p>12 grupos · 48 seleções · Fase de grupos da Copa do Mundo FIFA 2026</p>
+    </div>
+
+    @if (erroCarga)
+    {
+        <p class="pc-empty" role="alert">Não foi possível carregar os grupos. Recarregue a página para tentar novamente.</p>
+    }
+    else if (pagina is null)
+    {
+        <p class="pc-empty" role="status">Carregando grupos…</p>
+    }
+    else if (grupoAtivo is null)
+    {
+        <p class="pc-empty" role="status">Nenhum grupo disponível.</p>
+    }
+    else
+    {
+        <div class="pc-toolbar">
+            <GrupoAbas Codigos="codigos" Ativo="grupoAtivo.Codigo" OnSelecionar="SelecionarGrupo" />
+        </div>
+
+        <div class="row g-4">
+            <div class="col-12 col-lg-7">
+                <div class="d-flex justify-content-end mb-2">
+                    <a href="simulador?grupo=@grupoAtivo.Codigo" class="btn btn-outline-portal btn-sm">Simular</a>
+                </div>
+
+                <ClassificacaoGrupo Titulo="@($"Classificação — Grupo {grupoAtivo.Codigo}")"
+                                    Linhas="grupoAtivo.Classificacao.Linhas"
+                                    TerceiroEhWildcard="grupoAtivo.Classificacao.TerceiroEhWildcard"
+                                    Provisoria="grupoAtivo.Classificacao.Provisoria"
+                                    TextoClassificado="Classificado (1º e 2º)"
+                                    TextoWildcard="Possível wildcard (3º)" />
+            </div>
+
+            <div class="col-12 col-lg-5">
+                <section class="card" aria-labelledby="grupos-jogos-@grupoAtivo.Codigo">
+                    <div class="card-header">
+                        <h2 id="grupos-jogos-@grupoAtivo.Codigo" class="h6 mb-0">Jogos do Grupo @grupoAtivo.Codigo</h2>
+                    </div>
+                    <div class="card-body p-2">
+                        @foreach (var jogo in grupoAtivo.Jogos)
+                        {
+                            <JogoGrupoLinha @key="jogo.Id" Jogo="jogo" />
+                        }
+                    </div>
+                </section>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    /// <summary>Grupo pedido na URL, como em <c>/grupos?grupo=C</c>. Sem diferença entre maiúsculas e minúsculas.</summary>
+    [SupplyParameterFromQuery(Name = "grupo")]
+    public string? GrupoInformado { get; set; }
+
+    private GruposPaginaDto? pagina;
+    private GrupoPaginaDto? grupoAtivo;
+    private IReadOnlyList<string> codigos = [];
+    private bool erroCarga;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // No prerender só o cabeçalho é exibido; os dados são lidos uma única vez, já no circuito interativo.
+        if (!RendererInfo.IsInteractive)
+        {
+            return;
+        }
+
+        try
+        {
+            pagina = await GrupoService.ObterPaginaAsync();
+            codigos = pagina.Grupos.Select(g => g.Codigo).ToList();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Falha ao carregar a página de grupos.");
+            erroCarga = true;
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (pagina is null || pagina.Grupos.Count == 0)
+        {
+            return;
+        }
+
+        var codigo = GrupoInformado?.Trim();
+        grupoAtivo = pagina.Grupos.FirstOrDefault(g => string.Equals(g.Codigo, codigo, StringComparison.OrdinalIgnoreCase))
+            ?? grupoAtivo
+            ?? pagina.Grupos[0];
+    }
+
+    private void SelecionarGrupo(string codigo)
+    {
+        grupoAtivo = pagina!.Grupos.First(g => g.Codigo == codigo);
+        Navigation.NavigateTo($"grupos?grupo={Uri.EscapeDataString(codigo)}", replace: true);
+    }
+}

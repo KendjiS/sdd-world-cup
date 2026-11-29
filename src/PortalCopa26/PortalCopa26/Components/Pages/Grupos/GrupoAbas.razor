@@ -1,0 +1,25 @@
+@* Abas dos grupos da página Grupos (A a L). A aba ativa vem da URL; trocar de aba não recarrega a página. *@
+
+<div class="filters grupos-abas" role="group" aria-label="Grupos">
+    @foreach (var codigo in Codigos)
+    {
+        var ativo = codigo == Ativo;
+        <button type="button"
+                class="filter-btn @(ativo ? "active" : null)"
+                aria-pressed="@(ativo ? "true" : "false")"
+                @onclick="() => OnSelecionar.InvokeAsync(codigo)">
+            Grupo @codigo
+        </button>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<string> Codigos { get; set; } = [];
+
+    [Parameter]
+    public string? Ativo { get; set; }
+
+    [Parameter]
+    public EventCallback<string> OnSelecionar { get; set; }
+}
