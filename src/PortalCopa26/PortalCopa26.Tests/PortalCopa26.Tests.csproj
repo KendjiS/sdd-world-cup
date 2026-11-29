@@ -18,11 +18,9 @@
     <ProjectReference Include="..\PortalCopa26\PortalCopa26.csproj" />
   </ItemGroup>
 
-  <!-- Dados oficiais do seed (gerados a partir de ../fontes), usados para montar os grupos reais nos testes. -->
+  <!-- Seed oficial (gerado a partir de ../fontes), copiado para Data/Seed como na aplicação. -->
   <ItemGroup>
-    <None Include="..\PortalCopa26\Data\Seed\selecoes.json" Link="Seed\selecoes.json" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="..\PortalCopa26\Data\Seed\jogos.json" Link="Seed\jogos.json" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="..\PortalCopa26\Data\Seed\ranking.json" Link="Seed\ranking.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\PortalCopa26\Data\Seed\*.json" Link="Data\Seed\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

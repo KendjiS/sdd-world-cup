@@ -60,7 +60,7 @@ internal static class DadosOficiais
 
     private static List<T> Ler<T>(string arquivo)
     {
-        var caminho = Path.Combine(AppContext.BaseDirectory, "Seed", arquivo);
+        var caminho = Path.Combine(AppContext.BaseDirectory, "Data", "Seed", arquivo);
         return JsonSerializer.Deserialize<List<T>>(File.ReadAllText(caminho), Json)
             ?? throw new InvalidOperationException($"Arquivo de seed vazio: {arquivo}");
     }
