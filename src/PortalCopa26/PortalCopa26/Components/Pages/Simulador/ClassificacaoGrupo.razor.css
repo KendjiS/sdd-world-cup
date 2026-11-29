@@ -1,0 +1,125 @@
+.classificacao-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    padding: 0.75rem 1rem;
+    background: rgba(0, 100, 200, 0.08);
+    border-bottom: 1px solid var(--pc-border);
+}
+
+.classificacao-titulo {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.classificacao-legenda {
+    display: flex;
+    gap: 1rem;
+    margin: 0;
+    padding: 0.55rem 1rem;
+    list-style: none;
+    font-size: 0.75rem;
+    color: var(--pc-txt-soft);
+    border-bottom: 1px solid var(--pc-border-soft);
+}
+
+.classificacao-legenda li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.classificacao { container-type: inline-size; }
+
+/* Badge de destaque: texto completo quando há espaço, sigla (C/W) em cards estreitos.
+   O texto completo continua acessível pelo title e por leitores de tela. */
+.destaque-sigla { display: none; }
+
+@container (max-width: 560px) {
+    .destaque-texto {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+    }
+
+    .destaque-sigla { display: inline; }
+}
+
+/* Só rolagem horizontal: o caption oculto gera 1px de excesso vertical. */
+.table-responsive { overflow-y: hidden; }
+
+.tabela-classificacao {
+    --bs-table-bg: transparent;
+    --bs-table-hover-bg: rgba(255, 255, 255, 0.03);
+    --bs-table-border-color: var(--pc-border-soft);
+    font-size: 0.84rem;
+    font-variant-numeric: tabular-nums;
+    min-width: 520px;
+    table-layout: fixed;
+}
+
+.col-pos { width: 2.5rem; }
+.col-selecao { width: auto; }
+.col-num { width: 2.2rem; }
+.col-pts { width: 2.75rem; }
+
+.tabela-classificacao thead th {
+    padding: 0.55rem 0.4rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--pc-txt-muted);
+    white-space: nowrap;
+}
+
+.tabela-classificacao thead th:nth-child(2) { padding-left: 0.6rem; }
+
+.tabela-classificacao abbr {
+    text-decoration: none;
+    cursor: help;
+}
+
+.tabela-classificacao tbody td,
+.tabela-classificacao tbody th {
+    padding: 0.55rem 0.4rem;
+}
+
+.pos {
+    font-weight: 700;
+    color: var(--pc-txt-soft);
+    border-left: 3px solid transparent;
+}
+
+.linha-classificado .pos { border-left-color: var(--pc-classificado); color: var(--pc-classificado); }
+.linha-wildcard .pos { border-left-color: var(--pc-wildcard); color: var(--pc-wildcard); }
+
+.selecao {
+    font-weight: 600;
+    padding-left: 0.6rem !important;
+}
+
+.selecao-conteudo {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-width: 0;
+}
+
+.destaque { flex-shrink: 0; }
+
+.selecao-nome {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.num { color: var(--pc-txt); }
+.pts { font-weight: 800; font-size: 0.95rem; }

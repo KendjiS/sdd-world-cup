@@ -1,0 +1,106 @@
+@* Resumo da simulação: progresso, classificados de cada grupo e ranking dos terceiros colocados. *@
+@using PortalCopa26.Models.Dtos
+@using PortalCopa26.Services
+
+<section class="card sim-resumo" aria-labelledby="sim-resumo-titulo">
+    <div class="card-header resumo-header">
+        <h2 id="sim-resumo-titulo" class="resumo-titulo">Resumo da simulação</h2>
+        <div class="resumo-progresso">
+            <span class="resumo-contagem" role="status"><strong>@Resultado.JogosCompletos</strong> de @Resultado.TotalJogos jogos</span>
+            @if (Resultado.Provisorio)
+            {
+                <span class="badge text-bg-secondary">Resultado provisório</span>
+            }
+        </div>
+    </div>
+
+    <div class="progress resumo-barra" role="progressbar" aria-label="Jogos com placar"
+         aria-valuenow="@Resultado.JogosCompletos" aria-valuemin="0" aria-valuemax="@Resultado.TotalJogos">
+        <div class="progress-bar" style="width: @Percentual().ToString(System.Globalization.CultureInfo.InvariantCulture)%"></div>
+    </div>
+
+    <div class="card-body resumo-corpo">
+        <div class="row g-4">
+            <div class="col-12 col-lg-5">
+                <h3 class="resumo-subtitulo">Classificados</h3>
+                <ul class="resumo-classificados">
+                    @foreach (var grupo in Resultado.Grupos)
+                    {
+                        <li class="resumo-grupo">
+                            <span class="resumo-grupo-codigo">Grupo @grupo.Grupo</span>
+                            @foreach (var linha in grupo.Linhas.Take(2))
+                            {
+                                <span class="resumo-classificado">
+                                    <span class="resumo-posicao">@(linha.Posicao)º</span>
+                                    <BandeiraSelecao CodigoFifa="@linha.Selecao.CodigoFifa" Nome="@linha.Selecao.Nome" Tamanho="xs" />
+                                    <span class="resumo-nome">@linha.Selecao.Nome</span>
+                                </span>
+                            }
+                        </li>
+                    }
+                </ul>
+            </div>
+
+            <div class="col-12 col-lg-7 resumo-terceiros">
+                <h3 class="resumo-subtitulo">Terceiros colocados</h3>
+                <p class="resumo-ajuda">Os @ClassificacaoCalculadora.VagasWildcard melhores avançam como wildcard.</p>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0 tabela-terceiros">
+                        <caption class="visually-hidden">Ranking dos terceiros colocados</caption>
+                        <colgroup>
+                            <col class="col-pos" />
+                            <col class="col-grupo" />
+                            <col class="col-selecao" />
+                            <col class="col-num" />
+                            <col class="col-num" />
+                            <col class="col-num" />
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th scope="col" class="text-center">#</th>
+                                <th scope="col" class="text-center">Grupo</th>
+                                <th scope="col">Seleção</th>
+                                <th scope="col" class="text-center"><abbr title="Pontos">Pts</abbr></th>
+                                <th scope="col" class="text-center"><abbr title="Saldo de gols">SG</abbr></th>
+                                <th scope="col" class="text-center"><abbr title="Gols pró">GP</abbr></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var terceiro in Resultado.Terceiros)
+                            {
+                                <tr class="@(terceiro.Wildcard ? "linha-wildcard" : null)">
+                                    <td class="text-center pos">@terceiro.Posicao</td>
+                                    <td class="text-center">@terceiro.Grupo</td>
+                                    <th scope="row" class="selecao">
+                                        <span class="selecao-conteudo">
+                                            <BandeiraSelecao CodigoFifa="@terceiro.Linha.Selecao.CodigoFifa" Nome="@terceiro.Linha.Selecao.Nome" Tamanho="xs" />
+                                            <span class="selecao-nome" title="@terceiro.Linha.Selecao.Nome">@terceiro.Linha.Selecao.Nome</span>
+                                            @if (terceiro.Wildcard)
+                                            {
+                                                <span class="badge badge-wildcard destaque" title="Wildcard">
+                                                    <span class="destaque-texto">Wildcard</span>
+                                                    <span class="destaque-sigla" aria-hidden="true">W</span>
+                                                </span>
+                                            }
+                                        </span>
+                                    </th>
+                                    <td class="text-center num pts">@terceiro.Linha.Pontos</td>
+                                    <td class="text-center num">@ClassificacaoGrupo.FormatarSaldo(terceiro.Linha.Saldo)</td>
+                                    <td class="text-center num">@terceiro.Linha.GolsPro</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public ResultadoSimulacaoDto Resultado { get; set; } = default!;
+
+    private double Percentual() =>
+        Resultado.TotalJogos == 0 ? 0 : Math.Round(100.0 * Resultado.JogosCompletos / Resultado.TotalJogos, 1);
+}

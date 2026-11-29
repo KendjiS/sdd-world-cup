@@ -1,0 +1,62 @@
+.sim-instrucoes {
+    --bs-card-bg: rgba(0, 100, 200, 0.06);
+    --bs-card-border-color: rgba(0, 100, 200, 0.3);
+}
+
+.sim-instrucoes .card-body {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+}
+
+.sim-instrucoes-icone {
+    font-size: 1.4rem;
+    line-height: 1;
+}
+
+.sim-instrucoes-titulo {
+    margin: 0;
+    font-size: 0.88rem;
+    font-weight: 700;
+}
+
+.sim-instrucoes-texto {
+    margin: 0.25rem 0 0;
+    font-size: 0.8rem;
+    color: var(--pc-txt-soft);
+}
+
+.sim-toolbar {
+    align-items: center;
+}
+
+/* Abas em uma linha só, rolando dentro do próprio contêiner em telas estreitas. */
+.sim-abas {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    min-width: 0;
+    max-width: 100%;
+    padding-bottom: 0.25rem;
+    scrollbar-width: thin;
+}
+
+.sim-abas .filter-btn {
+    flex-shrink: 0;
+}
+
+.sim-acoes {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.sim-confirmacao {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+}

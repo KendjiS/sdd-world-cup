@@ -1,0 +1,161 @@
+@* Linha de um jogo do simulador com os dois campos de placar.
+   Os campos são texto numérico (não type="number") para distinguir o campo vazio de um texto
+   parcial como "-" ou "e": só o vazio e os inteiros de 0 a 30 chegam ao callback. Um texto
+   inválido fica visível e marcado até o campo perder o foco, quando volta ao último valor válido. *@
+@using System.Globalization
+@using PortalCopa26.Models.Dtos
+@using PortalCopa26.Services
+
+<div class="sim-jogo">
+    <div class="sim-time">
+        <BandeiraSelecao CodigoFifa="@Jogo.Mandante.CodigoFifa" Nome="@Jogo.Mandante.Nome" Tamanho="xs" />
+        <span class="sim-time-nome">@Jogo.Mandante.Nome</span>
+    </div>
+
+    <div class="sim-placar">
+        @CampoGols(_mandante, Jogo.Mandante.Nome, "m")
+        <span class="sim-separador" aria-hidden="true">:</span>
+        @CampoGols(_visitante, Jogo.Visitante.Nome, "v")
+    </div>
+
+    <div class="sim-time sim-time-visitante">
+        <span class="sim-time-nome">@Jogo.Visitante.Nome</span>
+        <BandeiraSelecao CodigoFifa="@Jogo.Visitante.CodigoFifa" Nome="@Jogo.Visitante.Nome" Tamanho="xs" />
+    </div>
+
+    @if (_mandante.Invalido || _visitante.Invalido)
+    {
+        <div id="@IdErro" class="sim-erro" role="alert">@MensagemErro</div>
+    }
+</div>
+
+@code {
+    public const string MensagemErro = "Informe de 0 a 30";
+
+    [Parameter, EditorRequired]
+    public JogoSimuladorDto Jogo { get; set; } = default!;
+
+    /// <summary>Placar atual do jogo na simulação.</summary>
+    [Parameter]
+    public PlacarSimuladoDto Placar { get; set; }
+
+    /// <summary>Disparado só quando um campo passa a ter um valor válido (vazio ou 0 a 30) diferente do anterior.</summary>
+    [Parameter]
+    public EventCallback<PlacarAlteradoArgs> OnPlacarAlterado { get; set; }
+
+    private readonly CampoPlacar _mandante = new();
+    private readonly CampoPlacar _visitante = new();
+
+    private string IdErro => $"placar-{Jogo.Id}-erro";
+
+    protected override void OnParametersSet()
+    {
+        // Mudanças vindas de fora (carga, "Limpar") sobrescrevem o que está no campo.
+        _mandante.Sincronizar(Placar.GolsMandante);
+        _visitante.Sincronizar(Placar.GolsVisitante);
+    }
+
+    private RenderFragment CampoGols(CampoPlacar campo, string selecao, string lado) => __builder =>
+    {
+        <input type="text"
+               id="@($"placar-{Jogo.Id}-{lado}")"
+               class="form-control sim-gols @(campo.Invalido ? "is-invalid" : null)"
+               inputmode="numeric"
+               maxlength="2"
+               autocomplete="off"
+               placeholder="–"
+               aria-label="@($"Gols de {selecao}")"
+               aria-invalid="@(campo.Invalido ? "true" : null)"
+               aria-describedby="@(campo.Invalido ? IdErro : null)"
+               value="@campo.Texto"
+               @oninput="e => AoDigitarAsync(campo, e.Value?.ToString())"
+               @onblur="() => campo.Restaurar()" />
+    };
+
+    private async Task AoDigitarAsync(CampoPlacar campo, string? texto)
+    {
+        if (!campo.Digitar(texto))
+        {
+            return; // Inválido ou sem mudança: nada é calculado nem gravado.
+        }
+
+        await OnPlacarAlterado.InvokeAsync(new PlacarAlteradoArgs(Jogo.Id, _mandante.Valor, _visitante.Valor));
+    }
+
+    /// <summary>Estado de um campo: o texto exibido e o último valor válido.</summary>
+    private sealed class CampoPlacar
+    {
+        private bool _inicializado;
+
+        public string Texto { get; private set; } = string.Empty;
+
+        public int? Valor { get; private set; }
+
+        public bool Invalido { get; private set; }
+
+        public void Sincronizar(int? valor)
+        {
+            if (_inicializado && valor == Valor)
+            {
+                return;
+            }
+
+            _inicializado = true;
+            Valor = valor;
+            Texto = Formatar(valor);
+            Invalido = false;
+        }
+
+        /// <summary>Atualiza o texto e devolve verdadeiro se o valor válido mudou.</summary>
+        public bool Digitar(string? texto)
+        {
+            Texto = texto ?? string.Empty;
+
+            if (!TentarConverter(Texto, out var valor))
+            {
+                Invalido = true;
+                return false;
+            }
+
+            Invalido = false;
+            if (valor == Valor)
+            {
+                return false;
+            }
+
+            Valor = valor;
+            return true;
+        }
+
+        public void Restaurar()
+        {
+            if (Invalido)
+            {
+                Texto = Formatar(Valor);
+                Invalido = false;
+            }
+        }
+
+        private static bool TentarConverter(string texto, out int? valor)
+        {
+            valor = null;
+            var t = texto.Trim();
+
+            if (t.Length == 0)
+            {
+                return true;
+            }
+
+            if (int.TryParse(t, NumberStyles.None, CultureInfo.InvariantCulture, out var gols)
+                && gols is >= SimuladorService.GolsMinimo and <= SimuladorService.GolsMaximo)
+            {
+                valor = gols;
+                return true;
+            }
+
+            return false;
+        }
+
+        private static string Formatar(int? valor) => valor?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
+    }
+}

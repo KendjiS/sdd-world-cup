@@ -1,0 +1,220 @@
+@page "/simulador"
+@rendermode InteractiveServer
+@using PortalCopa26.Models.Dtos
+@using PortalCopa26.Services
+@inject ISimuladorService SimuladorService
+@inject NavigationManager Navigation
+@inject ILogger<SimuladorPagina> Logger
+
+<PageTitle>Simulador — PortalCopa26</PageTitle>
+
+<div class="pc-page">
+    <div class="pc-page-header">
+        <h1>Simulador</h1>
+        <p>Informe os placares da fase de grupos e veja a classificação atualizada em tempo real</p>
+    </div>
+
+    <div class="card sim-instrucoes mb-4">
+        <div class="card-body">
+            <span class="sim-instrucoes-icone" aria-hidden="true">💡</span>
+            <div>
+                <h2 class="sim-instrucoes-titulo">Como usar o simulador</h2>
+                <p class="sim-instrucoes-texto">
+                    Digite os placares de cada jogo: a classificação do grupo e o resumo são recalculados na hora,
+                    pelos critérios oficiais de desempate. A simulação é salva automaticamente.
+                    Use <strong>Limpar Grupo</strong> para zerar o grupo selecionado ou <strong>Limpar Tudo</strong> para recomeçar.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    @if (erroCarga)
+    {
+        <p class="pc-empty" role="alert">Não foi possível carregar a simulação. Recarregue a página para tentar novamente.</p>
+    }
+    else if (dados is null || resultado is null || grupoAtivo is null)
+    {
+        <p class="pc-empty" role="status">Carregando simulação…</p>
+    }
+    else
+    {
+        <div class="pc-toolbar sim-toolbar">
+            <div class="filters sim-abas" role="group" aria-label="Grupos">
+                @foreach (var grupo in dados.Grupos)
+                {
+                    var ativo = grupo.Codigo == grupoAtivo.Codigo;
+                    <button type="button"
+                            class="filter-btn @(ativo ? "active" : null)"
+                            aria-pressed="@(ativo ? "true" : "false")"
+                            @onclick="() => SelecionarGrupo(grupo.Codigo)">
+                        Grupo @grupo.Codigo
+                    </button>
+                }
+            </div>
+
+            <div class="sim-acoes">
+                @if (confirmandoLimpeza)
+                {
+                    <div class="alert alert-warning sim-confirmacao mb-0" role="alertdialog" aria-labelledby="sim-confirmacao-texto">
+                        <span id="sim-confirmacao-texto">Apagar todos os placares?</span>
+                        <button type="button" class="btn btn-danger btn-sm" @onclick="ConfirmarLimpezaAsync">Confirmar</button>
+                        <button type="button" class="btn btn-outline-portal btn-sm" @onclick="CancelarLimpeza">Cancelar</button>
+                    </div>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-portal btn-sm" @onclick="LimparGrupoAsync">Limpar Grupo</button>
+                    <button type="button" class="btn btn-outline-portal btn-sm" @onclick="PedirConfirmacaoLimpeza">Limpar Tudo</button>
+                }
+            </div>
+        </div>
+
+        @if (erroGravacao)
+        {
+            <div class="alert alert-danger" role="alert">
+                Não foi possível salvar a última alteração. Ela continua na tela, mas pode não estar gravada.
+            </div>
+        }
+
+        <SimuladorGrupo @key="grupoAtivo.Codigo"
+                        Grupo="grupoAtivo"
+                        Jogos="JogosDoGrupoAtivo"
+                        Placares="placares"
+                        Classificacao="resultado.DoGrupo(grupoAtivo.Codigo)!"
+                        OnPlacarAlterado="AoAlterarPlacarAsync" />
+
+        <div class="mt-4">
+            <SimuladorResumo Resultado="resultado" />
+        </div>
+    }
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "grupo")]
+    public string? GrupoInformado { get; set; }
+
+    private DadosSimuladorDto? dados;
+    private readonly Dictionary<int, PlacarSimuladoDto> placares = [];
+    private ResultadoSimulacaoDto? resultado;
+    private GrupoSimuladorDto? grupoAtivo;
+    private bool confirmandoLimpeza;
+    private bool erroCarga;
+    private bool erroGravacao;
+
+    // Gravações em fila, na ordem em que foram feitas, para que a última digitação seja a que fica no banco.
+    private Task filaGravacao = Task.CompletedTask;
+
+    private IReadOnlyList<JogoSimuladorDto> JogosDoGrupoAtivo =>
+        dados!.Jogos.Where(j => j.Grupo == grupoAtivo!.Codigo).ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        // No prerender só o cabeçalho é exibido; os dados são lidos uma única vez, já no circuito interativo.
+        if (!RendererInfo.IsInteractive)
+        {
+            return;
+        }
+
+        try
+        {
+            dados = await SimuladorService.ObterDadosAsync();
+            foreach (var (jogoId, placar) in dados.Placares)
+            {
+                placares[jogoId] = placar;
+            }
+
+            Recalcular();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Falha ao carregar a simulação atual.");
+            erroCarga = true;
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (dados is null || dados.Grupos.Count == 0)
+        {
+            return;
+        }
+
+        var codigo = GrupoInformado?.Trim();
+        grupoAtivo = dados.Grupos.FirstOrDefault(g => string.Equals(g.Codigo, codigo, StringComparison.OrdinalIgnoreCase))
+            ?? grupoAtivo
+            ?? dados.Grupos[0];
+    }
+
+    private void SelecionarGrupo(string codigo)
+    {
+        confirmandoLimpeza = false;
+        grupoAtivo = dados!.Grupos.First(g => g.Codigo == codigo);
+        Navigation.NavigateTo($"simulador?grupo={Uri.EscapeDataString(codigo)}", replace: true);
+    }
+
+    private Task AoAlterarPlacarAsync(PlacarAlteradoArgs args)
+    {
+        confirmandoLimpeza = false;
+
+        if (args.GolsMandante is null && args.GolsVisitante is null)
+        {
+            placares.Remove(args.JogoId);
+        }
+        else
+        {
+            placares[args.JogoId] = new PlacarSimuladoDto(args.GolsMandante, args.GolsVisitante);
+        }
+
+        Recalcular();
+        return Enfileirar(() => SimuladorService.SalvarPlacarAsync(args.JogoId, args.GolsMandante, args.GolsVisitante));
+    }
+
+    private Task LimparGrupoAsync()
+    {
+        var codigo = grupoAtivo!.Codigo;
+        foreach (var jogo in JogosDoGrupoAtivo)
+        {
+            placares.Remove(jogo.Id);
+        }
+
+        Recalcular();
+        return Enfileirar(() => SimuladorService.LimparGrupoAsync(codigo));
+    }
+
+    private void PedirConfirmacaoLimpeza() => confirmandoLimpeza = true;
+
+    private void CancelarLimpeza() => confirmandoLimpeza = false;
+
+    private Task ConfirmarLimpezaAsync()
+    {
+        confirmandoLimpeza = false;
+        placares.Clear();
+        Recalcular();
+        return Enfileirar(() => SimuladorService.LimparTudoAsync());
+    }
+
+    private void Recalcular() =>
+        resultado = ClassificacaoCalculadora.Calcular(dados!.Grupos, dados.Jogos, placares);
+
+    private Task Enfileirar(Func<Task> gravacao)
+    {
+        var anterior = filaGravacao;
+        filaGravacao = ExecutarAsync();
+        return filaGravacao;
+
+        async Task ExecutarAsync()
+        {
+            await anterior;
+            try
+            {
+                await gravacao();
+                erroGravacao = false;
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, "Falha ao gravar a simulação atual.");
+                erroGravacao = true;
+            }
+        }
+    }
+}

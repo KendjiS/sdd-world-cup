@@ -76,7 +76,7 @@ Utilizar sempre caminhos relativos.
 Exemplos:
 
 ```text
-./fontes
+../fontes
 ../prototipo
 ```
 
@@ -89,13 +89,13 @@ Evitar caminhos absolutos.
 Os dados oficiais do torneio estão definidos nos arquivos da pasta:
 
 ```text
-./fontes
+../fontes
 ```
 
 Arquivos oficiais:
 
 - copa2026_cidades_sede_estadios.txt
-- copa2026_cabecas_chave.txt
+- copa2026_cabecas-chave.txt
 - copa2026_grupos.txt
 - copa2026_jogos_primeira_fase.txt
 - copa2026_regras_negocio.txt
@@ -106,16 +106,16 @@ Ao implementar funcionalidades relacionadas ao torneio:
 - Não gerar dados fictícios
 - Não inventar confrontos
 - Não criar grupos não definidos
-- Utilizar exclusivamente os dados da pasta ./fontes
+- Utilizar exclusivamente os dados da pasta ../fontes
 
 Dados oficiais previstos:
 
 - 48 seleções
 - 12 grupos
 - 16 estádios
-- 6 fases
+- 7 fases
 - 72 jogos na fase de grupos
-- 102 jogos no total do torneio
+- 104 jogos no total do torneio
 - Ranking FIFA
 
 Bandeiras e logotipos poderão ser obtidos através das APIs públicas da FIFA.
@@ -133,4 +133,4 @@ As mudanças devem:
 - Priorizar componentes reutilizáveis
 - Evitar alterações não relacionadas ao objetivo da change
 - Seguir as diretrizes definidas neste documento
-- Utilizar as informações da pasta ./fontes como fonte oficial dos dados do torneio
+- Utilizar as informações da pasta ../fontes como fonte oficial dos dados do torneio

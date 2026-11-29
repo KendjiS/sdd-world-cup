@@ -47,6 +47,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IJogoService, JogoService>();
         services.AddScoped<IGrupoService, GrupoService>();
         services.AddScoped<IRankingFifaService, RankingFifaService>();
+        services.AddSingleton<SimulacaoGravacaoLock>();
+        services.AddScoped<ISimuladorService, SimuladorService>();
 
         return services;
     }

@@ -1,0 +1,109 @@
+@* Tabela de classificação de um grupo (J V E D GP GC SG Pts) com destaque de classificados e wildcard.
+   Não depende do simulador: recebe as linhas já ordenadas e pode ser usada com resultados reais. *@
+@using PortalCopa26.Models.Dtos
+
+<div class="card classificacao">
+    <div class="card-header classificacao-header">
+        <h3 class="classificacao-titulo">@Titulo</h3>
+        @if (Provisoria)
+        {
+            <span class="badge text-bg-secondary">Classificação provisória</span>
+        }
+    </div>
+
+    @if (ExibirLegenda)
+    {
+        <ul class="classificacao-legenda" aria-label="Legenda">
+            <li><span class="badge badge-classificado" aria-hidden="true">C</span> Classificado</li>
+            <li><span class="badge badge-wildcard" aria-hidden="true">W</span> Wildcard</li>
+        </ul>
+    }
+
+    <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0 tabela-classificacao">
+            <caption class="visually-hidden">@Titulo</caption>
+            <colgroup>
+                <col class="col-pos" />
+                <col class="col-selecao" />
+                @for (var i = 0; i < 7; i++)
+                {
+                    <col class="col-num" />
+                }
+                <col class="col-pts" />
+            </colgroup>
+            <thead>
+                <tr>
+                    <th scope="col" class="text-center">#</th>
+                    <th scope="col">Seleção</th>
+                    <th scope="col" class="text-center"><abbr title="Jogos">J</abbr></th>
+                    <th scope="col" class="text-center"><abbr title="Vitórias">V</abbr></th>
+                    <th scope="col" class="text-center"><abbr title="Empates">E</abbr></th>
+                    <th scope="col" class="text-center"><abbr title="Derrotas">D</abbr></th>
+                    <th scope="col" class="text-center"><abbr title="Gols pró">GP</abbr></th>
+                    <th scope="col" class="text-center"><abbr title="Gols contra">GC</abbr></th>
+                    <th scope="col" class="text-center"><abbr title="Saldo de gols">SG</abbr></th>
+                    <th scope="col" class="text-center"><abbr title="Pontos">Pts</abbr></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var linha in Linhas)
+                {
+                    var destaque = Destaque(linha.Posicao);
+                    <tr class="@(destaque is null ? null : $"linha-{destaque.Value.Classe}")">
+                        <td class="text-center pos">@linha.Posicao</td>
+                        <th scope="row" class="selecao">
+                            <span class="selecao-conteudo">
+                                <BandeiraSelecao CodigoFifa="@linha.Selecao.CodigoFifa" Nome="@linha.Selecao.Nome" Tamanho="xs" />
+                                <span class="selecao-nome" title="@linha.Selecao.Nome">@linha.Selecao.Nome</span>
+                                @if (destaque is { } d)
+                                {
+                                    <span class="badge badge-@d.Classe destaque" title="@d.Texto">
+                                        <span class="destaque-texto">@d.Texto</span>
+                                        <span class="destaque-sigla" aria-hidden="true">@d.Sigla</span>
+                                    </span>
+                                }
+                            </span>
+                        </th>
+                        <td class="text-center num">@linha.Jogos</td>
+                        <td class="text-center num">@linha.Vitorias</td>
+                        <td class="text-center num">@linha.Empates</td>
+                        <td class="text-center num">@linha.Derrotas</td>
+                        <td class="text-center num">@linha.GolsPro</td>
+                        <td class="text-center num">@linha.GolsContra</td>
+                        <td class="text-center num">@FormatarSaldo(linha.Saldo)</td>
+                        <td class="text-center num pts">@linha.Pontos</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@code {
+    /// <summary>Linhas da classificação, já ordenadas.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<LinhaClassificacaoDto> Linhas { get; set; } = [];
+
+    [Parameter]
+    public string Titulo { get; set; } = "Classificação";
+
+    /// <summary>Destaca o 3º colocado como wildcard (está entre os melhores terceiros).</summary>
+    [Parameter]
+    public bool TerceiroEhWildcard { get; set; }
+
+    /// <summary>Exibe o aviso de classificação provisória (ainda há jogos sem resultado).</summary>
+    [Parameter]
+    public bool Provisoria { get; set; }
+
+    [Parameter]
+    public bool ExibirLegenda { get; set; } = true;
+
+    private (string Classe, string Texto, string Sigla)? Destaque(int posicao) => posicao switch
+    {
+        1 or 2 => ("classificado", "Classificado", "C"),
+        3 when TerceiroEhWildcard => ("wildcard", "Wildcard", "W"),
+        _ => null,
+    };
+
+    internal static string FormatarSaldo(int saldo) => saldo > 0 ? $"+{saldo}" : saldo.ToString();
+}

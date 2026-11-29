@@ -1,0 +1,66 @@
+@* Um grupo no simulador: placares dos jogos, classificação e seleções com a posição no ranking FIFA. *@
+@using PortalCopa26.Models.Dtos
+
+<div class="row g-4 sim-grupo">
+    <div class="col-12 col-md-6">
+        <section class="card sim-card" aria-labelledby="sim-placares-@Grupo.Codigo">
+            <div class="card-header sim-card-header">
+                <h2 id="sim-placares-@Grupo.Codigo" class="sim-card-titulo">Grupo @Grupo.Codigo — Placares</h2>
+            </div>
+            <div class="sim-jogos">
+                @foreach (var jogo in Jogos)
+                {
+                    <SimuladorJogo @key="jogo.Id"
+                                   Jogo="jogo"
+                                   Placar="@(Placares.TryGetValue(jogo.Id, out var placar) ? placar : PlacarSimuladoDto.Vazio)"
+                                   OnPlacarAlterado="OnPlacarAlterado" />
+                }
+            </div>
+        </section>
+    </div>
+
+    <div class="col-12 col-md-6">
+        <ClassificacaoGrupo Titulo="@($"Classificação simulada — Grupo {Grupo.Codigo}")"
+                            Linhas="Classificacao.Linhas"
+                            TerceiroEhWildcard="Classificacao.TerceiroEhWildcard"
+                            Provisoria="Classificacao.Provisoria" />
+
+        <section class="card sim-card mt-4" aria-labelledby="sim-selecoes-@Grupo.Codigo">
+            <div class="card-header sim-card-header">
+                <h2 id="sim-selecoes-@Grupo.Codigo" class="sim-card-titulo">Seleções do Grupo @Grupo.Codigo</h2>
+            </div>
+            <ul class="sim-selecoes">
+                @foreach (var selecao in Grupo.Selecoes)
+                {
+                    <li class="sim-selecao">
+                        <BandeiraSelecao CodigoFifa="@selecao.CodigoFifa" Nome="@selecao.Nome" Tamanho="xs" />
+                        <span class="sim-selecao-info">
+                            <span class="sim-selecao-nome">@selecao.Nome</span>
+                            <span class="sim-selecao-ranking">
+                                @(selecao.PosicaoRanking is { } posicao ? $"Ranking #{posicao}" : "Sem posição no ranking")
+                            </span>
+                        </span>
+                    </li>
+                }
+            </ul>
+        </section>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public GrupoSimuladorDto Grupo { get; set; } = default!;
+
+    /// <summary>Jogos do grupo, já ordenados.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<JogoSimuladorDto> Jogos { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public IReadOnlyDictionary<int, PlacarSimuladoDto> Placares { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public ClassificacaoGrupoDto Classificacao { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback<PlacarAlteradoArgs> OnPlacarAlterado { get; set; }
+}
