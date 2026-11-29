@@ -19,7 +19,7 @@
 - [x] 3.3 Passar a legenda "Classificado (1º e 2º)" e "Possível wildcard (3º)" à `ClassificacaoGrupo` e exibir o aviso "Classificação provisória" enquanto o grupo não estiver completo; verificar com teste de componente ou por inspeção
 - [x] 3.4 Criar `JogoGrupoLinha.razor` com bandeiras, horário de Brasília, estádio, cidade e placar ou "—"; verificar que os 6 jogos do Grupo C aparecem na ordem da especificação
 - [x] 3.5 Adicionar o botão "Simular" que abre `/simulador?grupo=X`; verificar que a aba do Grupo C fica selecionada no simulador
-- [ ] 3.6 Usar `BandeiraSelecao` para as bandeiras e classes Bootstrap 5 para tabela responsiva; verificar em largura de celular que as tabelas empilham sem quebrar
+- [x] 3.6 Usar `BandeiraSelecao` para as bandeiras e classes Bootstrap 5 para tabela responsiva; verificar em largura de celular que as tabelas empilham sem quebrar
 
 ## 4. Verificação final
 
