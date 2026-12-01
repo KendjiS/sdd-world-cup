@@ -1,3 +1,8 @@
+---
+name: sdd-review
+description: Revisa uma change OpenSpec (proposal.md, design.md, tasks.md, specs/) antes da execução do Apply. Use quando o usuário pedir para revisar, validar ou auditar uma change antes do /apply.
+---
+
 # OpenSpec Review
 
 Objetivo
