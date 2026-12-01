@@ -1,0 +1,24 @@
+@* Destaque das três primeiras posições do ranking oficial. Recebe a lista completa (sem filtro). *@
+@using PortalCopa26.Models.Dtos
+
+@if (Podio.Count > 0)
+{
+    <section class="row row-cols-1 row-cols-sm-3 g-3 top3" aria-label="Três primeiras posições do ranking FIFA">
+        @for (var i = 0; i < Podio.Count; i++)
+        {
+            var lugar = i + 1;
+            var item = Podio[i];
+            <div class="col">
+                <RankingTop3Card @key="item.CodigoFifa" Lugar="lugar" Item="item" />
+            </div>
+        }
+    </section>
+}
+
+@code {
+    /// <summary>Participantes em ordem de posição; só os 3 primeiros com posição são usados.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<RankingParticipanteDto> Itens { get; set; } = [];
+
+    private IReadOnlyList<RankingParticipanteDto> Podio => [.. Itens.Where(i => i.Posicao is not null).Take(3)];
+}

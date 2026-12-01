@@ -1,0 +1,74 @@
+/* Linhas da tabela do ranking. Portado de ../prototipo/ranking.html e css/site.css. */
+td {
+    padding: 0.6rem 0.75rem;
+    vertical-align: middle;
+}
+
+.t-pos {
+    width: 3rem;
+    font-weight: 700;
+    color: var(--pc-txt-soft);
+}
+
+.t-flag-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.t-nome {
+    color: var(--pc-txt);
+    font-weight: 600;
+}
+
+.t-pontos {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+}
+
+.t-barra {
+    width: 80px;
+    height: 4px;
+    background: var(--pc-border);
+    border-radius: 2px;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.t-barra-fill {
+    height: 100%;
+    background: var(--pc-blue-lt);
+    border-radius: 2px;
+    transition: width 0.3s;
+}
+
+.pts-chip {
+    display: inline-block;
+    min-width: 4.75rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    background: rgba(77, 163, 245, 0.12);
+    /* Mais claro que --pc-blue-lt (3,9:1 sobre o chip) para atingir AA: cerca de 5,1:1 no pior caso. */
+    color: #8cc4f9;
+    font-size: 0.8rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+/* Badge "Grp X": a cor global (.badge-group, --pc-blue-lt) dá 4,4:1 aqui; nesta tabela usa o azul claro do chip. */
+.badge-group { color: #8cc4f9; }
+
+/* "—" de posição e pontuação: texto secundário em --pc-txt-soft (contraste AA), nunca --pc-txt-muted. */
+.t-vazio { color: var(--pc-txt-soft); }
+
+/* Destaque das três primeiras posições: fundo translúcido ouro, prata e bronze. */
+.rank-1 { --bs-table-bg-type: rgba(245, 166, 35, 0.08); }
+.rank-2 { --bs-table-bg-type: rgba(192, 192, 192, 0.06); }
+.rank-3 { --bs-table-bg-type: rgba(205, 127, 50, 0.07); }
+
+.rank-1 .t-pos { color: var(--pc-gold-lt); }
+.rank-2 .t-pos { color: #d9dde3; }
+.rank-3 .t-pos { color: #e0a36b; }

@@ -1,0 +1,51 @@
+@* Uma linha da tabela do ranking: posição, seleção, pontuação com barra relativa ao líder e grupo. *@
+@using PortalCopa26.Models.Dtos
+
+<tr class="@ClasseDestaque">
+    <td class="t-pos">
+        @if (Item.Posicao is { } posicao)
+        {
+            @posicao
+        }
+        else
+        {
+            <span class="t-vazio" title="Sem posição no ranking oficial">—</span>
+        }
+    </td>
+    <td>
+        <div class="t-flag-row">
+            <BandeiraSelecao CodigoFifa="@Item.CodigoFifa" Nome="@Item.Nome" Tamanho="xs" />
+            <span class="t-nome">@Item.Nome</span>
+        </div>
+    </td>
+    <td class="text-end">
+        @if (Item.Pontos is { } pontos)
+        {
+            <div class="t-pontos">
+                <div class="t-barra" aria-hidden="true">
+                    <div class="t-barra-fill" style="width:@(Percentual(pontos))%"></div>
+                </div>
+                <span class="pts-chip">@FormatoPtBr.Pontos(pontos)</span>
+            </div>
+        }
+        else
+        {
+            <span class="t-vazio" title="Sem pontuação no ranking oficial">—</span>
+        }
+    </td>
+    <td class="text-center"><span class="badge badge-group">Grp @Item.Grupo</span></td>
+</tr>
+
+@code {
+    [Parameter, EditorRequired]
+    public RankingParticipanteDto Item { get; set; } = default!;
+
+    /// <summary>Pontuação do 1º colocado do ranking completo: base da barra (100%).</summary>
+    [Parameter, EditorRequired]
+    public decimal PontosLider { get; set; }
+
+    private string? ClasseDestaque => Item.Posicao is >= 1 and <= 3 ? $"rank-{Item.Posicao}" : null;
+
+    private int Percentual(decimal pontos) =>
+        PontosLider <= 0 ? 0 : (int)Math.Round(pontos / PontosLider * 100m, MidpointRounding.AwayFromZero);
+}

@@ -1,0 +1,27 @@
+@* Card de destaque de uma das três primeiras posições do ranking: medalha, bandeira, nome e pontuação. *@
+@using PortalCopa26.Models.Dtos
+
+<div class="card top3-card top3-@Lugar h-100" role="group" aria-label="@($"{Lugar}º lugar: {Item.Nome}")">
+    <div class="top3-medalha" aria-hidden="true">@Medalha</div>
+    <div class="top3-bandeira">
+        <BandeiraSelecao CodigoFifa="@Item.CodigoFifa" Nome="@Item.Nome" Tamanho="lg" />
+    </div>
+    <div class="top3-nome">@Item.Nome</div>
+    <div class="top3-pontos">@(Item.Pontos is { } pontos ? $"{FormatoPtBr.Pontos(pontos)} pontos" : "—")</div>
+</div>
+
+@code {
+    /// <summary>Lugar no pódio: 1, 2 ou 3. Define a medalha e as cores ouro, prata ou bronze.</summary>
+    [Parameter, EditorRequired]
+    public int Lugar { get; set; }
+
+    [Parameter, EditorRequired]
+    public RankingParticipanteDto Item { get; set; } = default!;
+
+    private string Medalha => Lugar switch
+    {
+        1 => "🥇",
+        2 => "🥈",
+        _ => "🥉",
+    };
+}

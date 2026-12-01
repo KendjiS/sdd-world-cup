@@ -1,0 +1,34 @@
+/* Portado do bloco #top3 de ../prototipo/ranking.html. */
+.top3-card {
+    text-align: center;
+    padding: 1.5rem 1rem;
+}
+
+.top3-1 { --bs-card-bg: rgba(245, 166, 35, 0.12); --bs-card-border-color: rgba(245, 166, 35, 0.35); }
+.top3-2 { --bs-card-bg: rgba(192, 192, 192, 0.08); --bs-card-border-color: rgba(192, 192, 192, 0.2); }
+.top3-3 { --bs-card-bg: rgba(205, 127, 50, 0.08); --bs-card-border-color: rgba(205, 127, 50, 0.2); }
+
+.top3-medalha {
+    font-size: 2rem;
+    line-height: 1;
+    margin-bottom: 0.75rem;
+}
+
+.top3-bandeira {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 0.75rem;
+}
+
+.top3-nome {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--pc-txt);
+    margin-bottom: 0.25rem;
+}
+
+.top3-pontos {
+    font-size: 0.75rem;
+    color: var(--pc-txt-soft);
+    font-variant-numeric: tabular-nums;
+}

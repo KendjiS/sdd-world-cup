@@ -1,0 +1,63 @@
+@page "/ranking"
+@rendermode InteractiveServer
+@using PortalCopa26.Models.Dtos
+@using PortalCopa26.Services
+@inject IRankingFifaService RankingFifaService
+@inject ILogger<RankingPagina> Logger
+
+<PageTitle>Ranking FIFA — PortalCopa26</PageTitle>
+
+<div class="pc-page">
+    <div class="pc-page-header">
+        <h1>Ranking FIFA</h1>
+        <p>Classificação oficial das seleções participantes da Copa do Mundo FIFA 2026</p>
+    </div>
+
+    @if (erroCarga)
+    {
+        <p class="pc-empty" role="alert">Não foi possível carregar o ranking. Recarregue a página para tentar novamente.</p>
+    }
+    else if (itens is null)
+    {
+        <p class="pc-empty" role="status">Carregando ranking…</p>
+    }
+    else
+    {
+        <RankingTop3 Itens="itens" />
+
+        <RankingTabela Itens="Visiveis" PontosLider="pontosLider" @bind-Texto="texto" />
+
+        <p class="ranking-nota">
+            * Ranking baseado na pontuação FIFA. Seleções participantes da Copa do Mundo FIFA 2026.
+            Seleções sem posição no ranking oficial aparecem ao final, com “—”.
+        </p>
+    }
+</div>
+
+@code {
+    private IReadOnlyList<RankingParticipanteDto>? itens;
+    private IReadOnlyList<RankingBuscavel> buscaveis = [];
+    private decimal pontosLider;
+    private bool erroCarga;
+    private string? texto;
+
+    private IReadOnlyList<RankingParticipanteDto> Visiveis => FiltroRanking.Aplicar(buscaveis, texto);
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var carregados = await RankingFifaService.ObterParticipantesAsync();
+
+            // Nome normalizado calculado uma única vez, e não a cada tecla.
+            buscaveis = FiltroRanking.Preparar(carregados);
+            pontosLider = carregados.Where(i => i.Posicao is not null).Select(i => i.Pontos ?? 0).DefaultIfEmpty().Max();
+            itens = carregados;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Falha ao carregar o ranking FIFA.");
+            erroCarga = true;
+        }
+    }
+}

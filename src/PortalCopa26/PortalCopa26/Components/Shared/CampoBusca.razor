@@ -1,0 +1,26 @@
+@* Campo de busca com ícone, reutilizável. O texto fica no componente pai (Texto/TextoChanged). *@
+
+<div class="search-bar">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+    </svg>
+    <input type="search" placeholder="@Placeholder" aria-label="@AriaLabel" value="@Texto" @oninput="AoDigitar" />
+</div>
+
+@code {
+    [Parameter]
+    public string? Texto { get; set; }
+
+    [Parameter]
+    public EventCallback<string?> TextoChanged { get; set; }
+
+    /// <summary>Texto de exemplo exibido com o campo vazio.</summary>
+    [Parameter]
+    public string Placeholder { get; set; } = "Buscar...";
+
+    /// <summary>Rótulo acessível do campo.</summary>
+    [Parameter, EditorRequired]
+    public string AriaLabel { get; set; } = string.Empty;
+
+    private Task AoDigitar(ChangeEventArgs e) => TextoChanged.InvokeAsync(e.Value?.ToString());
+}

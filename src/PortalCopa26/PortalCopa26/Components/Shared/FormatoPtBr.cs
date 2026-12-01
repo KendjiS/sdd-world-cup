@@ -22,4 +22,7 @@ public static class FormatoPtBr
 
     /// <summary>Ex.: "87.523".</summary>
     public static string Inteiro(int valor) => valor.ToString("N0", Cultura);
+
+    /// <summary>Pontuação FIFA com duas casas. Ex.: "1.877,72".</summary>
+    public static string Pontos(decimal valor) => valor.ToString("N2", Cultura);
 }

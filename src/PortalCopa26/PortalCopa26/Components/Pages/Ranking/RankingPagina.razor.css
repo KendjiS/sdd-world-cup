@@ -1,0 +1,7 @@
+/* Nota de rodapé: o protótipo usa text-muted, mas aqui o texto secundário usa --pc-txt-soft para atingir
+   o contraste AA (design, decisão 5). */
+.ranking-nota {
+    margin: 0.75rem 0 0;
+    font-size: 0.75rem;
+    color: var(--pc-txt-soft);
+}

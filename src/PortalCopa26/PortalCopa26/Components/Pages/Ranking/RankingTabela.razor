@@ -1,0 +1,51 @@
+@* Tabela "Ranking completo" com a busca no cabeçalho. Recebe os itens já filtrados; a busca fica na página. *@
+@using PortalCopa26.Models.Dtos
+
+<div class="card ranking-tabela">
+    <div class="ranking-tabela-header">
+        <h2>Ranking completo — Participantes Copa 2026</h2>
+        <CampoBusca Texto="@Texto" TextoChanged="TextoChanged" Placeholder="Buscar..."
+                    AriaLabel="Buscar seleção no ranking por nome ou código FIFA" />
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <caption class="visually-hidden">Ranking FIFA das seleções participantes da Copa do Mundo FIFA 2026</caption>
+            <thead>
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Seleção</th>
+                    <th scope="col" class="text-end">Pontuação FIFA</th>
+                    <th scope="col" class="text-center">Grupo</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Itens)
+                {
+                    <RankingLinha @key="item.CodigoFifa" Item="item" PontosLider="PontosLider" />
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Itens.Count == 0)
+    {
+        <p class="ranking-vazio" role="status">Nenhuma seleção encontrada.</p>
+    }
+</div>
+
+@code {
+    /// <summary>Itens a exibir (já filtrados pela busca), em ordem.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<RankingParticipanteDto> Itens { get; set; } = [];
+
+    /// <summary>Pontuação do 1º do ranking completo, e não do resultado filtrado.</summary>
+    [Parameter, EditorRequired]
+    public decimal PontosLider { get; set; }
+
+    [Parameter]
+    public string? Texto { get; set; }
+
+    [Parameter]
+    public EventCallback<string?> TextoChanged { get; set; }
+}

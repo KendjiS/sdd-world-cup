@@ -1,5 +1,4 @@
-using System.Globalization;
-using System.Text;
+using PortalCopa26.Components.Shared;
 using PortalCopa26.Models.Dtos;
 
 namespace PortalCopa26.Components.Pages.Selecoes;
@@ -10,26 +9,8 @@ public sealed record SelecaoBuscavel(SelecaoResumoDto Selecao, string NomeNormal
 /// <summary>Regra pura da busca e do filtro por grupo da página Seleções.</summary>
 public static class FiltroSelecoes
 {
-    /// <summary>Sem acentos e em minúsculas (FormD sem marcas diacríticas).</summary>
-    public static string Normalizar(string? texto)
-    {
-        if (string.IsNullOrWhiteSpace(texto))
-        {
-            return string.Empty;
-        }
-
-        var decomposto = texto.Trim().Normalize(NormalizationForm.FormD);
-        var semAcento = new StringBuilder(decomposto.Length);
-        foreach (var c in decomposto)
-        {
-            if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
-            {
-                semAcento.Append(c);
-            }
-        }
-
-        return semAcento.ToString().Normalize(NormalizationForm.FormC).ToLowerInvariant();
-    }
+    /// <summary>Sem acentos e em minúsculas. Delegado a <see cref="TextoBusca.Normalizar"/>.</summary>
+    public static string Normalizar(string? texto) => TextoBusca.Normalizar(texto);
 
     /// <summary>Prepara a lista para <see cref="Aplicar"/>, normalizando cada nome uma única vez.</summary>
     public static IReadOnlyList<SelecaoBuscavel> Preparar(IEnumerable<SelecaoResumoDto> selecoes) =>

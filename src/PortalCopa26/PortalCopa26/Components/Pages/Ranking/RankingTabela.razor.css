@@ -1,0 +1,48 @@
+/* Card da tabela do ranking. Textos claros sobre fundo escuro: as variáveis de tabela do Bootstrap
+   são redefinidas para que nada herde a cor escura padrão do .table. */
+.ranking-tabela-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--pc-border);
+}
+
+.ranking-tabela-header h2 {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--pc-txt);
+}
+
+.table {
+    --bs-table-color: var(--pc-txt);
+    --bs-table-bg: transparent;
+    --bs-table-border-color: var(--pc-border-soft);
+    --bs-table-hover-color: var(--pc-txt);
+    --bs-table-hover-bg: rgba(255, 255, 255, 0.03);
+    font-size: 0.875rem;
+    min-width: 460px;
+}
+
+.table thead th {
+    padding: 0.6rem 0.75rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--pc-txt-soft);
+    white-space: nowrap;
+}
+
+.ranking-vazio {
+    margin: 0;
+    padding: 1.25rem;
+    color: var(--pc-txt-soft);
+    text-align: center;
+}
+
+/* Só rolagem horizontal: o caption oculto gera 1px de excesso vertical. */
+.table-responsive { overflow-y: hidden; }
