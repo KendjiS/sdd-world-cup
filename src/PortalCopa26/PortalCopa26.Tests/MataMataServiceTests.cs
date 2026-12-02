@@ -150,7 +150,8 @@ public class MataMataServiceTests
     }
 
     [Theory]
-    [InlineData("Quartas 1")]
+    [InlineData("Terceiro lugar")]
+    [InlineData("Final")]
     public async Task FaseForaDoRegistro_Rejeitada(string rotulo)
     {
         await using var banco = await BancoDeTeste.CriarAsync();
@@ -264,7 +265,137 @@ public class MataMataServiceTests
         Assert.Equal((5, 4), await PenaltisAsync(banco, "Oitavas 5"));
     }
 
+    // ---- Quartas e Semifinais ----
+
+    [Fact]
+    public async Task Quartas_4JogosComVagasDasOitavas()
+    {
+        await using var banco = await BancoDeTeste.CriarAsync();
+
+        var dias = await banco.CriarMataMata().ObterFaseAsync(Fase.Quartas);
+        var jogos = dias.SelectMany(d => d.Jogos).ToList();
+
+        Assert.Equal(4, jogos.Count);
+        Assert.Equal(new DateOnly(2026, 7, 9), dias[0].Data);
+        Assert.Equal(new DateOnly(2026, 7, 11), dias[^1].Data);
+        var quartas1 = jogos.Single(j => j.Resumo.Rotulo == "Quartas 1");
+        Assert.Equal(("Venc. Oitavas 1", "Venc. Oitavas 2"), (quartas1.Resumo.Mandante.Nome, quartas1.Resumo.Visitante.Nome));
+        Assert.All(jogos, j => Assert.False(j.Editavel));
+    }
+
+    [Fact]
+    public async Task Semifinais_2JogosComVagasDasQuartas()
+    {
+        await using var banco = await BancoDeTeste.CriarAsync();
+
+        var dias = await banco.CriarMataMata().ObterFaseAsync(Fase.Semifinal);
+        var jogos = dias.SelectMany(d => d.Jogos).ToList();
+
+        Assert.Equal(2, jogos.Count);
+        Assert.Equal(new DateOnly(2026, 7, 14), dias[0].Data);
+        Assert.Equal(new DateOnly(2026, 7, 15), dias[^1].Data);
+        var semifinal2 = jogos.Single(j => j.Resumo.Rotulo == "Semifinal 2");
+        Assert.Equal(("Venc. Quartas 3", "Venc. Quartas 4"), (semifinal2.Resumo.Mandante.Nome, semifinal2.Resumo.Visitante.Nome));
+    }
+
+    [Fact]
+    public async Task ResultadoNasQuartasENaSemifinal_GravadoEPropagado()
+    {
+        await using var banco = await BancoDeTeste.CriarAsync();
+        var servico = banco.CriarMataMata();
+        await PrepararSemifinal1Async(banco, servico);
+
+        // Quartas 1: 2x1 com a prorrogação somada, sem pênaltis. Quartas 2: 1x1, 5x4 nos pênaltis.
+        var quartas1 = await JogoFaseAsync(servico, Fase.Quartas, "Quartas 1");
+        var quartas2 = await JogoFaseAsync(servico, Fase.Quartas, "Quartas 2");
+        Assert.Equal((2, 1), (quartas1.GolsMandante, quartas1.GolsVisitante));
+        Assert.False(quartas1.DecididoNosPenaltis);
+        Assert.Equal(LadoJogo.Mandante, quartas1.LadoVencedor);
+        Assert.True(quartas2.DecididoNosPenaltis);
+        Assert.Equal(LadoJogo.Mandante, quartas2.LadoVencedor);
+
+        var semifinal1 = await JogoFaseAsync(servico, Fase.Semifinal, "Semifinal 1");
+        Assert.Equal(quartas1.Resumo.Mandante.CodigoFifa, semifinal1.Resumo.Mandante.CodigoFifa);
+        Assert.Equal(quartas2.Resumo.Mandante.CodigoFifa, semifinal1.Resumo.Visitante.CodigoFifa);
+        Assert.True(semifinal1.Editavel);
+
+        await servico.SalvarResultadoAsync(await IdAsync(banco, "Semifinal 1"), 1, 1, 4, 5);
+
+        var semifinal1Encerrada = await JogoFaseAsync(servico, Fase.Semifinal, "Semifinal 1");
+        Assert.True(semifinal1Encerrada.DecididoNosPenaltis);
+        Assert.Equal(LadoJogo.Visitante, semifinal1Encerrada.LadoVencedor);
+    }
+
+    [Fact]
+    public async Task VencedorDasOitavasAlterado_LimpaQuartasESemifinalEmCascata()
+    {
+        await using var banco = await BancoDeTeste.CriarAsync();
+        var servico = banco.CriarMataMata();
+        await PrepararSemifinal1Async(banco, servico);
+        await servico.SalvarResultadoAsync(await IdAsync(banco, "Semifinal 1"), 2, 0, null, null);
+        var oitavas1 = await OitavasAsync(servico, "Oitavas 1");
+
+        await servico.SalvarResultadoAsync(oitavas1.Id, 0, 1, null, null);
+
+        var quartas1 = await JogoFaseAsync(servico, Fase.Quartas, "Quartas 1");
+        Assert.Equal(oitavas1.Resumo.Visitante.CodigoFifa, quartas1.Resumo.Mandante.CodigoFifa);
+        Assert.Equal((null, null), await GolsAsync(banco, "Quartas 1"));
+        var semifinal1 = await JogoFaseAsync(servico, Fase.Semifinal, "Semifinal 1");
+        Assert.Equal("Venc. Quartas 1", semifinal1.Resumo.Mandante.Nome);
+        Assert.False(semifinal1.Resumo.Mandante.Definido);
+        Assert.Equal((null, null), await GolsAsync(banco, "Semifinal 1"));
+    }
+
+    [Fact]
+    public async Task PlacarDaQuartaAlteradoComMesmoVencedor_MantemSemifinal()
+    {
+        await using var banco = await BancoDeTeste.CriarAsync();
+        var servico = banco.CriarMataMata();
+        await PrepararSemifinal1Async(banco, servico);
+        await servico.SalvarResultadoAsync(await IdAsync(banco, "Semifinal 1"), 2, 0, null, null);
+
+        await servico.SalvarResultadoAsync(await IdAsync(banco, "Quartas 1"), 3, 0, null, null);
+
+        Assert.Equal((2, 0), await GolsAsync(banco, "Semifinal 1"));
+    }
+
+    [Fact]
+    public async Task ResultadoDaQuartaRemovido_VoltaPlaceholderSoDoLadoAfetado()
+    {
+        await using var banco = await BancoDeTeste.CriarAsync();
+        var servico = banco.CriarMataMata();
+        await PrepararSemifinal1Async(banco, servico);
+        await servico.SalvarResultadoAsync(await IdAsync(banco, "Semifinal 1"), 2, 0, null, null);
+        var vencedorQuartas2 = (await JogoFaseAsync(servico, Fase.Quartas, "Quartas 2")).Resumo.Mandante.CodigoFifa;
+
+        await servico.SalvarResultadoAsync(await IdAsync(banco, "Quartas 1"), null, null, null, null);
+
+        var quartas1 = await JogoFaseAsync(servico, Fase.Quartas, "Quartas 1");
+        Assert.True(quartas1.Editavel);
+        Assert.False(quartas1.TemResultado);
+        var semifinal1 = await JogoFaseAsync(servico, Fase.Semifinal, "Semifinal 1");
+        Assert.Equal("Venc. Quartas 1", semifinal1.Resumo.Mandante.Nome);
+        Assert.Equal(vencedorQuartas2, semifinal1.Resumo.Visitante.CodigoFifa);
+        Assert.Equal((null, null), await GolsAsync(banco, "Semifinal 1"));
+    }
+
     // ---- Apoio ----
+
+    /// <summary>
+    /// Define a "Semifinal 1" pelo próprio registro: mandantes vencem 1x0 em "Segundafase 1" a "Segundafase 8" e
+    /// em "Oitavas 1" a "Oitavas 4"; "Quartas 1" termina 2x1 (prorrogação somada) e "Quartas 2", 1x1 com 5x4 nos pênaltis.
+    /// </summary>
+    private static async Task PrepararSemifinal1Async(BancoDeTeste banco, MataMataService servico)
+    {
+        foreach (var rotulo in Enumerable.Range(1, 8).Select(n => $"Segundafase {n}")
+                     .Concat(Enumerable.Range(1, 4).Select(n => $"Oitavas {n}")))
+        {
+            await servico.SalvarResultadoAsync(await IdAsync(banco, rotulo), 1, 0, null, null);
+        }
+
+        await servico.SalvarResultadoAsync(await IdAsync(banco, "Quartas 1"), 2, 1, null, null);
+        await servico.SalvarResultadoAsync(await IdAsync(banco, "Quartas 2"), 1, 1, 5, 4);
+    }
 
     /// <summary>BRA 2x0 JPN (SF9), CIV 1x0 NOR (SF10) e Oitavas 5 = BRA 2x2 CIV, 5x4 nos pênaltis.</summary>
     private static async Task PrepararOitavas5ComResultadoAsync(BancoDeTeste banco, MataMataService servico)

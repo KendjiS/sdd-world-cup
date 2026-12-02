@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using PortalCopa26.Data.Seed;
 using PortalCopa26.Models;
@@ -8,8 +9,9 @@ using PortalCopa26.Services;
 namespace PortalCopa26.Tests;
 
 /// <summary>
-/// Carga dos jogos da Segunda Fase e das Oitavas (SeedJogosSegundaFase / SeedJogosOitavas) a partir de
-/// jogos.json, gerado de ./fontes/copa2026_Jogos_Segunda_fase.txt e ./fontes/copa2026_jogos_oitavas.txt.
+/// Carga dos jogos do mata-mata e dos vínculos de origem (Oitavas, Quartas e Semifinais) a partir de jogos.json,
+/// gerado de ./fontes/copa2026_Jogos_Segunda_fase.txt, copa2026_jogos_oitavas.txt, copa2026_jogos_quartas.txt e
+/// copa2026_jogos_semifinal.txt.
 /// </summary>
 public class MataMataSeedTests
 {
@@ -110,16 +112,16 @@ public class MataMataSeedTests
     }
 
     [Fact]
-    public async Task QuartasEFasesSeguintes_SemVinculo()
+    public async Task TerceiroLugarEFinal_SemVinculo()
     {
         await using var banco = await BancoDeTeste.CriarAsync();
         await using var db = banco.CriarContexto();
 
         var finais = await db.Jogos.AsNoTracking()
-            .Where(j => j.Fase != Fase.Grupos && j.Fase != Fase.SegundaFase && j.Fase != Fase.Oitavas)
+            .Where(j => j.Fase == Fase.TerceiroLugar || j.Fase == Fase.Final)
             .ToListAsync();
 
-        Assert.Equal(8, finais.Count);
+        Assert.Equal(["Final", "Terceiro lugar"], finais.Select(j => j.Rotulo!).Order());
         Assert.All(finais, j => Assert.Null(j.JogoOrigemMandanteId ?? j.JogoOrigemVisitanteId));
     }
 
@@ -193,7 +195,112 @@ public class MataMataSeedTests
     }
 
     [Fact]
-    public async Task RotuloDeOrigemInexistente_InterrompeACargaCitandoORotulo()
+    public async Task BancoNovo_QuartasVinculadasAosVencedoresDasOitavas()
+    {
+        await using var banco = await BancoDeTeste.CriarAsync();
+        await using var db = banco.CriarContexto();
+
+        var quartas = await db.Jogos.AsNoTracking()
+            .Include(j => j.JogoOrigemMandante).Include(j => j.JogoOrigemVisitante)
+            .Where(j => j.Fase == Fase.Quartas)
+            .ToListAsync();
+
+        Assert.Equal(4, quartas.Count);
+        for (var n = 1; n <= 4; n++)
+        {
+            var jogo = quartas.Single(j => j.Rotulo == $"Quartas {n}");
+            Assert.Equal($"Oitavas {2 * n - 1}", jogo.JogoOrigemMandante!.Rotulo);
+            Assert.Equal($"Oitavas {2 * n}", jogo.JogoOrigemVisitante!.Rotulo);
+            AssertVagasDeVencedorSemSelecao(jogo);
+        }
+
+        // Cada jogo das Oitavas alimenta exatamente uma vaga das Quartas.
+        var origens = quartas.SelectMany(j => new[] { j.JogoOrigemMandante!.Rotulo, j.JogoOrigemVisitante!.Rotulo });
+        Assert.Equal(Enumerable.Range(1, 8).Select(n => $"Oitavas {n}").Order(), origens.Order());
+    }
+
+    [Fact]
+    public async Task BancoNovo_SemifinaisVinculadasAosVencedoresDasQuartas()
+    {
+        await using var banco = await BancoDeTeste.CriarAsync();
+        await using var db = banco.CriarContexto();
+
+        var semifinais = await db.Jogos.AsNoTracking()
+            .Include(j => j.JogoOrigemMandante).Include(j => j.JogoOrigemVisitante)
+            .Where(j => j.Fase == Fase.Semifinal)
+            .ToListAsync();
+
+        Assert.Equal(2, semifinais.Count);
+        var semifinal1 = semifinais.Single(j => j.Rotulo == "Semifinal 1");
+        var semifinal2 = semifinais.Single(j => j.Rotulo == "Semifinal 2");
+        Assert.Equal(("Quartas 1", "Quartas 2"), (semifinal1.JogoOrigemMandante!.Rotulo, semifinal1.JogoOrigemVisitante!.Rotulo));
+        Assert.Equal(("Quartas 3", "Quartas 4"), (semifinal2.JogoOrigemMandante!.Rotulo, semifinal2.JogoOrigemVisitante!.Rotulo));
+        Assert.All(semifinais, AssertVagasDeVencedorSemSelecao);
+    }
+
+    [Fact]
+    public async Task BancoComOitavasJogadas_RecebeVinculosDasQuartasESemifinaisSemAlterarResultados()
+    {
+        await using var banco = await BancoDeTeste.CriarAsync();
+        var jogoGrupoId = await PrimeiroJogoDoGrupoAsync(banco);
+        await banco.CriarServico().SalvarPlacarAsync(jogoGrupoId, 3, 3);
+        await using (var db = banco.CriarContexto())
+        {
+            await db.Jogos.Where(j => j.Rotulo == "Oitavas 1")
+                .ExecuteUpdateAsync(s => s.SetProperty(j => j.GolsMandante, 2).SetProperty(j => j.GolsVisitante, 1));
+            await db.Jogos.Where(j => j.Fase == Fase.Quartas || j.Fase == Fase.Semifinal)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(j => j.JogoOrigemMandanteId, (int?)null)
+                    .SetProperty(j => j.TipoVagaMandante, (TipoVaga?)null)
+                    .SetProperty(j => j.JogoOrigemVisitanteId, (int?)null)
+                    .SetProperty(j => j.TipoVagaVisitante, (TipoVaga?)null));
+        }
+
+        var antes = await InstantaneoAsync(banco);
+
+        await SemearAsync(banco);
+
+        var depois = await InstantaneoAsync(banco);
+        var faseFinal = new[] { Fase.Quartas, Fase.Semifinal };
+        Assert.Equal(antes.Where(j => !faseFinal.Contains(j.Fase)), depois.Where(j => !faseFinal.Contains(j.Fase)));
+        Assert.All(depois.Where(j => faseFinal.Contains(j.Fase)), j =>
+        {
+            Assert.NotNull(j.OrigemMandante);
+            Assert.NotNull(j.OrigemVisitante);
+            Assert.Equal(antes.Single(a => a.Numero == j.Numero) with
+            {
+                OrigemMandante = j.OrigemMandante, TipoMandante = j.TipoMandante,
+                OrigemVisitante = j.OrigemVisitante, TipoVisitante = j.TipoVisitante
+            }, j);
+        });
+        Assert.Equal((2, 1), depois.Where(j => j.Rotulo == "Oitavas 1").Select(j => (j.GolsMandante, j.GolsVisitante)).Single());
+
+        await using var verificacao = banco.CriarContexto();
+        var simulado = await verificacao.SimulacaoJogos.AsNoTracking().SingleAsync(s => s.JogoId == jogoGrupoId);
+        Assert.Equal((3, 3), (simulado.GolsMandante, simulado.GolsVisitante));
+    }
+
+    [Fact]
+    public async Task SegundoInicio_RegistraSeedJaAplicado()
+    {
+        await using var banco = await BancoDeTeste.CriarAsync();
+        var logger = new LoggerDeTeste();
+
+        await using (var db = banco.CriarContexto())
+        {
+            await new DatabaseSeeder(logger).SeedAsync(db);
+        }
+
+        Assert.Contains(logger.Mensagens, m => m.StartsWith("Seed já aplicado"));
+        Assert.Contains("Seed vínculos das Quartas: já gravados, nada alterado.", logger.Mensagens);
+        Assert.Contains("Seed vínculos das Semifinais: já gravados, nada alterado.", logger.Mensagens);
+    }
+
+    [Theory]
+    [InlineData("Oitavas 1", "Segundafase 99")]
+    [InlineData("Quartas 1", "Oitavas 99")]
+    [InlineData("Semifinal 1", "Quartas 9")]
+    public async Task RotuloDeOrigemInexistente_InterrompeACargaCitandoORotulo(string jogoAlterado, string origemInexistente)
     {
         var pasta = Path.Combine(Path.GetTempPath(), $"portalcopa-seed-{Guid.NewGuid():N}");
         Directory.CreateDirectory(pasta);
@@ -207,8 +314,8 @@ public class MataMataSeedTests
 
             var caminhoJogos = Path.Combine(pasta, "jogos.json");
             var jogos = JsonNode.Parse(await File.ReadAllTextAsync(caminhoJogos))!.AsArray();
-            var oitavas1 = jogos.Single(j => (string?)j!["rotulo"] == "Oitavas 1")!;
-            oitavas1["origemMandante"]!["rotulo"] = "Segundafase 99";
+            var alterado = jogos.Single(j => (string?)j!["rotulo"] == jogoAlterado)!;
+            alterado["origemMandante"]!["rotulo"] = origemInexistente;
             await File.WriteAllTextAsync(caminhoJogos, jogos.ToJsonString());
 
             await using var banco = await BancoDeTeste.CriarVazioAsync();
@@ -216,7 +323,7 @@ public class MataMataSeedTests
             var seeder = new DatabaseSeeder(NullLogger<DatabaseSeeder>.Instance, pasta);
 
             var erro = await Assert.ThrowsAsync<InvalidOperationException>(() => seeder.SeedAsync(db));
-            Assert.Contains("Segundafase 99", erro.Message);
+            Assert.Contains(origemInexistente, erro.Message);
         }
         finally
         {
@@ -248,6 +355,31 @@ public class MataMataSeedTests
                 j.JogoOrigemVisitante != null ? j.JogoOrigemVisitante.Rotulo : null, j.TipoVagaVisitante,
                 j.GolsMandante, j.GolsVisitante))
             .ToListAsync();
+    }
+
+    /// <summary>Vagas das Quartas e das Semifinais: só vínculos de vencedor, sem seleção e sem placar.</summary>
+    private static void AssertVagasDeVencedorSemSelecao(Jogo jogo)
+    {
+        Assert.Equal((TipoVaga?)TipoVaga.Vencedor, jogo.TipoVagaMandante);
+        Assert.Equal((TipoVaga?)TipoVaga.Vencedor, jogo.TipoVagaVisitante);
+        Assert.Null(jogo.SelecaoMandanteId);
+        Assert.Null(jogo.SelecaoVisitanteId);
+        Assert.Null(jogo.GolsMandante);
+        Assert.Null(jogo.GolsVisitante);
+    }
+
+    /// <summary>Guarda as mensagens já formatadas, para verificar o log da carga.</summary>
+    private sealed class LoggerDeTeste : ILogger<DatabaseSeeder>
+    {
+        public List<string> Mensagens { get; } = [];
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(
+            LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
+            Mensagens.Add(formatter(state, exception));
     }
 
     private sealed record JogoInstantaneo(

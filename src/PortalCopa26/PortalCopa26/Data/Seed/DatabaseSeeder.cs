@@ -35,6 +35,8 @@ public class DatabaseSeeder(ILogger<DatabaseSeeder> logger, string? seedDirector
         carregadas += await SeedJogosSegundaFase(context, jogos, cancellationToken);
         carregadas += await SeedJogosOitavas(context, jogos, cancellationToken);
         carregadas += await SeedJogosFasesFinaisAsync(context, jogos, cancellationToken);
+        carregadas += await VincularOrigensAsync(context, jogos, Fase.Quartas, "Quartas", cancellationToken);
+        carregadas += await VincularOrigensAsync(context, jogos, Fase.Semifinal, "Semifinais", cancellationToken);
         carregadas += await SeedTableAsync(context.Jogadores, "jogadores.json", SeedJogadoresAsync, context, cancellationToken);
         carregadas += await SeedTableAsync(context.RankingFifa, "ranking.json", SeedRankingAsync, context, cancellationToken);
         carregadas += await CompletarElencosAsync(context, "jogadores_complementares.json", cancellationToken);
@@ -223,15 +225,28 @@ public class DatabaseSeeder(ILogger<DatabaseSeeder> logger, string? seedDirector
     private async Task<int> SeedJogosOitavas(PortalCopaDbContext context, IReadOnlyList<JogoSeed> jogos, CancellationToken ct)
     {
         var inseridos = await InserirJogosAusentesAsync(context, jogos, [Fase.Oitavas], "Oitavas", ct);
+        var vinculados = await VincularOrigensAsync(context, jogos, Fase.Oitavas, "Oitavas", ct);
 
+        return inseridos == 1 || vinculados == 1 ? 1 : 0;
+    }
+
+    /// <summary>
+    /// Grava, nas vagas ainda sem vínculo dos jogos da <paramref name="fase"/>, a referência ao jogo de origem
+    /// indicada nas fontes (via jogos.json). Vagas já vinculadas não são tocadas, nem seleções ou placares.
+    /// Um rótulo de origem inexistente interrompe a carga.
+    /// </summary>
+    /// <returns>1 se alguma vaga foi vinculada; 0 caso contrário.</returns>
+    private async Task<int> VincularOrigensAsync(
+        PortalCopaDbContext context, IReadOnlyList<JogoSeed> jogos, Fase fase, string descricao, CancellationToken ct)
+    {
         var idPorRotulo = await context.Jogos
             .Where(j => j.Rotulo != null)
             .ToDictionaryAsync(j => j.Rotulo!, j => j.Id, ct);
-        var dadosPorNumero = jogos.Where(j => j.Fase == Fase.Oitavas).ToDictionary(j => j.Numero);
-        var oitavas = await context.Jogos.Where(j => j.Fase == Fase.Oitavas).ToListAsync(ct);
+        var dadosPorNumero = jogos.Where(j => j.Fase == fase).ToDictionary(j => j.Numero);
+        var jogosDaFase = await context.Jogos.Where(j => j.Fase == fase).ToListAsync(ct);
 
         var vinculados = 0;
-        foreach (var jogo in oitavas)
+        foreach (var jogo in jogosDaFase)
         {
             var dados = dadosPorNumero[jogo.Numero];
             if (jogo.JogoOrigemMandanteId is null && dados.OrigemMandante is { } origemM)
@@ -254,17 +269,21 @@ public class DatabaseSeeder(ILogger<DatabaseSeeder> logger, string? seedDirector
 
         if (vinculados == 0)
         {
-            logger.LogInformation("Seed vínculos das Oitavas: já gravados, nada alterado.");
+            logger.LogInformation("Seed vínculos das {Descricao}: já gravados, nada alterado.", descricao);
         }
         else
         {
-            logger.LogInformation("Seed vínculos das Oitavas: {Vinculados} vagas vinculadas aos jogos de origem.", vinculados);
+            logger.LogInformation(
+                "Seed vínculos das {Descricao}: {Vinculados} vagas vinculadas aos jogos de origem.", descricao, vinculados);
         }
 
-        return inseridos == 1 || vinculados > 0 ? 1 : 0;
+        return vinculados > 0 ? 1 : 0;
     }
 
-    /// <summary>Quartas, semifinais, 3º lugar e final ausentes, ainda sem vínculos de origem.</summary>
+    /// <summary>
+    /// Quartas, semifinais, 3º lugar e final ausentes, inseridos sem vínculos de origem. Os vínculos das Quartas
+    /// e das Semifinais são gravados em seguida por <see cref="VincularOrigensAsync"/>; 3º lugar e final ficam sem vínculo.
+    /// </summary>
     private Task<int> SeedJogosFasesFinaisAsync(PortalCopaDbContext context, IReadOnlyList<JogoSeed> jogos, CancellationToken ct) =>
         InserirJogosAusentesAsync(context, jogos, [Fase.Quartas, Fase.Semifinal, Fase.TerceiroLugar, Fase.Final], "fases finais", ct);
 
@@ -313,7 +332,7 @@ public class DatabaseSeeder(ILogger<DatabaseSeeder> logger, string? seedDirector
         await context.Selecoes.ToDictionaryAsync(s => s.CodigoFifa, s => s.Id, ct),
         await context.Estadios.ToDictionaryAsync(e => e.Cidade, e => e.Id, ct));
 
-    /// <summary>Jogo a partir do seed, sem vínculos de origem (gravados por <see cref="SeedJogosOitavas"/>).</summary>
+    /// <summary>Jogo a partir do seed, sem vínculos de origem (gravados por <see cref="VincularOrigensAsync"/>).</summary>
     private static Jogo NovoJogo(JogoSeed d, MapasJogo mapas) => new()
     {
         Numero = d.Numero,

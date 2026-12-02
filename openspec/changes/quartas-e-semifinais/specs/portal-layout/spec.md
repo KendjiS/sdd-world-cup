@@ -1,0 +1,41 @@
+# Spec Delta
+
+## MODIFIED Requirements
+
+### Requirement: Barra de navegação superior
+Todas as páginas SHALL exibir no topo uma barra de navegação com a marca "PortalCopa26" acompanhada do logo da Copa e links, nesta ordem, para Home (`/`), Jogos (`/jogos`), Grupos (`/grupos`), Fase2 (`/fase2`), Oitavas (`/oitavas`), Quartas (`/quartas`), Semifinais (`/semifinais`), Seleções (`/selecoes`), Ranking (`/ranking`) e Simulador (`/simulador`). A marca SHALL levar a `/`. O link da página atual SHALL aparecer destacado.
+
+#### Scenario: Links da navegação
+- **WHEN** qualquer página do portal é exibida
+- **THEN** a barra superior mostra os links Home, Jogos, Grupos, Fase2, Oitavas, Quartas, Semifinais, Seleções, Ranking e Simulador, nessa ordem
+
+#### Scenario: Link ativo
+- **WHEN** o visitante está na página inicial
+- **THEN** apenas o link Home aparece destacado como ativo
+
+#### Scenario: Link ativo nas Oitavas
+- **WHEN** o visitante está na página `/oitavas`
+- **THEN** apenas o link Oitavas aparece destacado como ativo
+
+#### Scenario: Link ativo nas Quartas
+- **WHEN** o visitante está na página `/quartas`
+- **THEN** apenas o link Quartas aparece destacado como ativo
+
+#### Scenario: Rota ainda não implementada
+- **WHEN** o visitante segue um link para uma página que ainda não existe
+- **THEN** a aplicação exibe a página "não encontrada", mantendo a barra de navegação e o rodapé
+
+### Requirement: Menu em telas estreitas
+Em telas com menos de 1200 px de largura, os links da navegação SHALL ficar recolhidos atrás de um botão de menu, que os exibe e oculta ao ser acionado, para que nenhum link fique cortado. A partir de 1200 px, todos os links SHALL ficar visíveis na barra, sem rolagem horizontal. O menu SHALL funcionar sem depender de componentes interativos do servidor.
+
+#### Scenario: Abrir o menu recolhido
+- **WHEN** a página é exibida com menos de 768 px de largura e o visitante aciona o botão de menu
+- **THEN** a lista de links da navegação é exibida
+
+#### Scenario: Menu recolhido em largura intermediária
+- **WHEN** a página é exibida com 1000 px de largura
+- **THEN** os links ficam recolhidos atrás do botão de menu e a barra não tem rolagem horizontal
+
+#### Scenario: Barra completa em tela larga
+- **WHEN** a página é exibida com 1200 px de largura ou mais
+- **THEN** os links Home a Simulador aparecem todos na barra, sem corte e sem rolagem horizontal

@@ -97,8 +97,9 @@
     outline: 2px solid var(--pc-blue-lt);
 }
 
-/* Telas estreitas: links recolhidos atrás do botão de menu */
-@media (max-width: 767.98px) {
+/* Telas estreitas: links recolhidos atrás do botão de menu. A barra completa (marca, 10 links e selo) precisa de
+   cerca de 1110 px; abaixo de 1200 px (breakpoint xl do Bootstrap) ela transbordaria. */
+@media (max-width: 1199.98px) {
     .pc-nav { padding: 0 1rem; }
 
     .pc-nav-toggle { display: flex; }
