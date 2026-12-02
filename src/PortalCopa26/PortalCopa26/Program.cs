@@ -1,5 +1,6 @@
 using PortalCopa26.Components;
 using PortalCopa26.Extensions;
+using PortalCopa26.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,6 +28,9 @@ app.UseAntiforgery();
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
+
+// Carrega os títulos mundiais já no início: sem o arquivo, a aplicação não sobe (em vez de falhar só em /final).
+app.Services.GetRequiredService<TitulosMundiais>();
 
 await app.InitializeDatabaseAsync();
 

@@ -9,9 +9,9 @@ using PortalCopa26.Services;
 namespace PortalCopa26.Tests;
 
 /// <summary>
-/// Carga dos jogos do mata-mata e dos vínculos de origem (Oitavas, Quartas e Semifinais) a partir de jogos.json,
-/// gerado de ./fontes/copa2026_Jogos_Segunda_fase.txt, copa2026_jogos_oitavas.txt, copa2026_jogos_quartas.txt e
-/// copa2026_jogos_semifinal.txt.
+/// Carga dos jogos do mata-mata e dos vínculos de origem (Oitavas, Quartas, Semifinais, 3º lugar e Final) a partir de
+/// jogos.json, gerado de ./fontes/copa2026_Jogos_Segunda_fase.txt, copa2026_jogos_oitavas.txt, copa2026_jogos_quartas.txt,
+/// copa2026_jogos_semifinal.txt, copa2026_jogo_terceiro_lugar.txt e copa2026_jogo_final.txt.
 /// </summary>
 public class MataMataSeedTests
 {
@@ -112,17 +112,29 @@ public class MataMataSeedTests
     }
 
     [Fact]
-    public async Task TerceiroLugarEFinal_SemVinculo()
+    public async Task TerceiroLugarEFinal_VinculadosAsSemifinais()
     {
         await using var banco = await BancoDeTeste.CriarAsync();
         await using var db = banco.CriarContexto();
 
         var finais = await db.Jogos.AsNoTracking()
+            .Include(j => j.JogoOrigemMandante).Include(j => j.JogoOrigemVisitante)
             .Where(j => j.Fase == Fase.TerceiroLugar || j.Fase == Fase.Final)
             .ToListAsync();
 
         Assert.Equal(["Final", "Terceiro lugar"], finais.Select(j => j.Rotulo!).Order());
-        Assert.All(finais, j => Assert.Null(j.JogoOrigemMandanteId ?? j.JogoOrigemVisitanteId));
+
+        var terceiro = finais.Single(j => j.Fase == Fase.TerceiroLugar);
+        Assert.Equal(("Semifinal 1", "Semifinal 2"), (terceiro.JogoOrigemMandante!.Rotulo, terceiro.JogoOrigemVisitante!.Rotulo));
+        Assert.Equal(((TipoVaga?)TipoVaga.Perdedor, (TipoVaga?)TipoVaga.Perdedor), (terceiro.TipoVagaMandante, terceiro.TipoVagaVisitante));
+        Assert.Equal(("Perd. Semifinal 1", "Perd. Semifinal 2"), (terceiro.DescricaoMandante, terceiro.DescricaoVisitante));
+
+        var final = finais.Single(j => j.Fase == Fase.Final);
+        Assert.Equal(("Semifinal 1", "Semifinal 2"), (final.JogoOrigemMandante!.Rotulo, final.JogoOrigemVisitante!.Rotulo));
+        Assert.Equal(("Venc. Semifinal 1", "Venc. Semifinal 2"), (final.DescricaoMandante, final.DescricaoVisitante));
+        AssertVagasDeVencedorSemSelecao(final);
+
+        Assert.All(finais, j => Assert.Null(j.SelecaoMandanteId ?? j.SelecaoVisitanteId));
     }
 
     [Fact]
@@ -133,7 +145,12 @@ public class MataMataSeedTests
 
         await SemearAsync(banco);
 
-        Assert.Equal(antes, await InstantaneoAsync(banco));
+        var depois = await InstantaneoAsync(banco);
+        Assert.Equal(antes, depois);
+        Assert.Equal(104, depois.Count);
+        Assert.Equal(104, depois.Select(j => j.Numero).Distinct().Count());
+        Assert.Single(depois, j => j.Fase == Fase.TerceiroLugar);
+        Assert.Single(depois, j => j.Fase == Fase.Final);
     }
 
     [Fact]
@@ -239,7 +256,7 @@ public class MataMataSeedTests
     }
 
     [Fact]
-    public async Task BancoComOitavasJogadas_RecebeVinculosDasQuartasESemifinaisSemAlterarResultados()
+    public async Task BancoComOitavasESemifinaisJogadas_RecebeVinculosDasFasesFinaisSemAlterarResultados()
     {
         await using var banco = await BancoDeTeste.CriarAsync();
         var jogoGrupoId = await PrimeiroJogoDoGrupoAsync(banco);
@@ -248,7 +265,11 @@ public class MataMataSeedTests
         {
             await db.Jogos.Where(j => j.Rotulo == "Oitavas 1")
                 .ExecuteUpdateAsync(s => s.SetProperty(j => j.GolsMandante, 2).SetProperty(j => j.GolsVisitante, 1));
-            await db.Jogos.Where(j => j.Fase == Fase.Quartas || j.Fase == Fase.Semifinal)
+            await db.Jogos.Where(j => j.Rotulo == "Semifinal 1")
+                .ExecuteUpdateAsync(s => s.SetProperty(j => j.GolsMandante, 1).SetProperty(j => j.GolsVisitante, 1)
+                    .SetProperty(j => j.PenaltisMandante, 4).SetProperty(j => j.PenaltisVisitante, 5));
+            await db.Jogos.Where(j => j.Fase == Fase.Quartas || j.Fase == Fase.Semifinal
+                    || j.Fase == Fase.TerceiroLugar || j.Fase == Fase.Final)
                 .ExecuteUpdateAsync(s => s
                     .SetProperty(j => j.JogoOrigemMandanteId, (int?)null)
                     .SetProperty(j => j.TipoVagaMandante, (TipoVaga?)null)
@@ -261,7 +282,7 @@ public class MataMataSeedTests
         await SemearAsync(banco);
 
         var depois = await InstantaneoAsync(banco);
-        var faseFinal = new[] { Fase.Quartas, Fase.Semifinal };
+        var faseFinal = new[] { Fase.Quartas, Fase.Semifinal, Fase.TerceiroLugar, Fase.Final };
         Assert.Equal(antes.Where(j => !faseFinal.Contains(j.Fase)), depois.Where(j => !faseFinal.Contains(j.Fase)));
         Assert.All(depois.Where(j => faseFinal.Contains(j.Fase)), j =>
         {
@@ -274,6 +295,8 @@ public class MataMataSeedTests
             }, j);
         });
         Assert.Equal((2, 1), depois.Where(j => j.Rotulo == "Oitavas 1").Select(j => (j.GolsMandante, j.GolsVisitante)).Single());
+        Assert.Equal((1, 1), depois.Where(j => j.Rotulo == "Semifinal 1").Select(j => (j.GolsMandante, j.GolsVisitante)).Single());
+        Assert.Equal(104, depois.Count);
 
         await using var verificacao = banco.CriarContexto();
         var simulado = await verificacao.SimulacaoJogos.AsNoTracking().SingleAsync(s => s.JogoId == jogoGrupoId);
@@ -292,14 +315,18 @@ public class MataMataSeedTests
         }
 
         Assert.Contains(logger.Mensagens, m => m.StartsWith("Seed já aplicado"));
-        Assert.Contains("Seed vínculos das Quartas: já gravados, nada alterado.", logger.Mensagens);
-        Assert.Contains("Seed vínculos das Semifinais: já gravados, nada alterado.", logger.Mensagens);
+        foreach (var fase in new[] { "Oitavas", "Quartas", "Semifinais", "Terceiro lugar", "Final" })
+        {
+            Assert.Contains($"Seed vínculos ({fase}): já gravados, nada alterado.", logger.Mensagens);
+        }
     }
 
     [Theory]
     [InlineData("Oitavas 1", "Segundafase 99")]
     [InlineData("Quartas 1", "Oitavas 99")]
     [InlineData("Semifinal 1", "Quartas 9")]
+    [InlineData("Terceiro lugar", "Semifinal 9")]
+    [InlineData("Final", "Semifinal 9")]
     public async Task RotuloDeOrigemInexistente_InterrompeACargaCitandoORotulo(string jogoAlterado, string origemInexistente)
     {
         var pasta = Path.Combine(Path.GetTempPath(), $"portalcopa-seed-{Guid.NewGuid():N}");
@@ -357,7 +384,7 @@ public class MataMataSeedTests
             .ToListAsync();
     }
 
-    /// <summary>Vagas das Quartas e das Semifinais: só vínculos de vencedor, sem seleção e sem placar.</summary>
+    /// <summary>Vagas das Quartas, das Semifinais e da Final: só vínculos de vencedor, sem seleção e sem placar.</summary>
     private static void AssertVagasDeVencedorSemSelecao(Jogo jogo)
     {
         Assert.Equal((TipoVaga?)TipoVaga.Vencedor, jogo.TipoVagaMandante);

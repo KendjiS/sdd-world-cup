@@ -1,0 +1,27 @@
+.final-secao-cabecalho {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--pc-border-soft);
+}
+
+.final-secao-cabecalho h2 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--pc-gold-lt);
+}
+
+.final-foto {
+    overflow: hidden;
+    margin-bottom: 0.75rem;
+}
+
+.final-foto img {
+    display: block;
+    width: 100%;
+    max-height: 280px;
+    object-fit: cover;
+}

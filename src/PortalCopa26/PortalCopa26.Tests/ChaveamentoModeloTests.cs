@@ -37,7 +37,7 @@ public class ChaveamentoModeloTests
         await using var banco = await BancoDeTeste.CriarAsync();
 
         var linhas = await ExecutarAsync(banco,
-            "UPDATE Jogos SET TipoVagaMandante = 'Vencedor' WHERE Rotulo = 'Final'");
+            "UPDATE Jogos SET TipoVagaMandante = 'Vencedor' WHERE Rotulo = 'Segundafase 1'");
 
         Assert.Null(linhas);
     }

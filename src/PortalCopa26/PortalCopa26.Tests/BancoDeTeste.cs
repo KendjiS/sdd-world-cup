@@ -66,6 +66,10 @@ internal sealed class BancoDeTeste : IAsyncDisposable
     public MataMataService CriarMataMata(IInterceptor? interceptor = null) =>
         new(interceptor is null ? new FabricaDeContextos(this) : new FabricaComInterceptor(this, interceptor), new MataMataGravacaoLock());
 
+    /// <summary>Serviço da página Final sobre o mesmo arquivo; títulos do JSON oficial, salvo outro catálogo.</summary>
+    public FinalCopaService CriarFinalCopa(TitulosMundiais? titulos = null) =>
+        new(CriarMataMata(), titulos ?? new TitulosMundiais());
+
     public ValueTask DisposeAsync()
     {
         SqliteConnection.ClearAllPools();

@@ -1,0 +1,137 @@
+@page "/final"
+@rendermode InteractiveServer
+@using PortalCopa26.Components.Pages.MataMata
+@using PortalCopa26.Models.Dtos
+@using PortalCopa26.Services
+@using PortalCopa26.Services.MataMata
+@inject IFinalCopaService FinalCopaService
+@inject IMataMataService MataMataService
+@inject ILogger<FinalPagina> Logger
+
+@* Página Final (fontes: ./fontes/copa2026_jogo_terceiro_lugar.txt e copa2026_jogo_final.txt): disputa do 3º lugar
+   (perdedores das Semifinais), Final (vencedores) e o campeão em destaque. Layout de ../prototipo/jogos.html.
+   O @page fica aqui, e não em Pages/Final.razor, para o tipo não colidir com o namespace da pasta Final. *@
+
+<PageTitle>Final da Copa do Mundo — PortalCopa26</PageTitle>
+
+<div class="pc-page">
+    <div class="pc-page-header">
+        <h1>Final da Copa do Mundo</h1>
+        <p>@Resumo()</p>
+    </div>
+
+    @if (erroGravacao)
+    {
+        <div class="alert alert-danger" role="alert">@MensagensMataMata.FalhaGravacao</div>
+    }
+
+    @if (erroCarga)
+    {
+        <p class="pc-empty" role="alert">Não foi possível carregar os jogos. Recarregue a página para tentar novamente.</p>
+    }
+    else if (pagina is null)
+    {
+        <p class="pc-empty" role="status">Carregando jogos…</p>
+    }
+    else
+    {
+        @if (pagina.Campeao is { } campeao)
+        {
+            <CampeaoPainel Campeao="campeao" />
+        }
+
+        <JogoFinalSecao Titulo="Disputa do 3º Lugar"
+                        FotoUrl="@FotoTerceiroLugar"
+                        Jogo="pagina.TerceiroLugar"
+                        RotuloVencedor="3º lugar"
+                        Editando="@(jogoEditandoId == pagina.TerceiroLugar.Id)"
+                        Bloqueado="@(gravando || jogoEditandoId is not null)"
+                        Salvando="gravando"
+                        OnIniciarEdicao="IniciarEdicao"
+                        OnSalvar="AoSalvarResultadoAsync"
+                        OnCancelar="CancelarEdicao" />
+
+        <JogoFinalSecao Titulo="Final"
+                        FotoUrl="@FotoFinal"
+                        Jogo="pagina.Final"
+                        RotuloVencedor="Campeão"
+                        Editando="@(jogoEditandoId == pagina.Final.Id)"
+                        Bloqueado="@(gravando || jogoEditandoId is not null)"
+                        Salvando="gravando"
+                        OnIniciarEdicao="IniciarEdicao"
+                        OnSalvar="AoSalvarResultadoAsync"
+                        OnCancelar="CancelarEdicao" />
+    }
+</div>
+
+@code {
+    // Fotos dos estádios (FIFA). As URLs do pedido chegaram cortadas: até a tarefa 4.1 da change
+    // change-semi-e-final trazê-las completas, ficam nulas e as seções aparecem sem foto.
+    private const string? FotoTerceiroLugar = null; // Hard Rock Stadium, Miami
+    private const string? FotoFinal = null;         // MetLife Stadium, Nova York/New Jersey
+
+    private FinalCopaDto? pagina;
+    private bool erroCarga;
+    private int? jogoEditandoId;
+    private bool gravando;
+    private bool erroGravacao;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // No prerender só o cabeçalho é exibido; os dados são lidos uma única vez, já no circuito interativo.
+        if (!RendererInfo.IsInteractive)
+        {
+            return;
+        }
+
+        try
+        {
+            pagina = await FinalCopaService.ObterAsync();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Falha ao carregar a página Final.");
+            erroCarga = true;
+        }
+    }
+
+    private void IniciarEdicao(int jogoId)
+    {
+        erroGravacao = false;
+        jogoEditandoId = jogoId;
+    }
+
+    private void CancelarEdicao() => jogoEditandoId = null;
+
+    /// <summary>
+    /// Grava o resultado e recarrega os dois jogos e o campeão a partir dos resultados oficiais. Se a gravação
+    /// falhar, a página mantém o placar anterior e o editor aberto.
+    /// </summary>
+    private async Task AoSalvarResultadoAsync(ResultadoMataMataArgs args)
+    {
+        gravando = true;
+        erroGravacao = false;
+
+        try
+        {
+            await MataMataService.SalvarResultadoAsync(
+                args.JogoId, args.GolsMandante, args.GolsVisitante, args.PenaltisMandante, args.PenaltisVisitante);
+            pagina = await FinalCopaService.ObterAsync();
+            jogoEditandoId = null;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Falha ao gravar o resultado do jogo {JogoId}.", args.JogoId);
+            erroGravacao = true;
+        }
+        finally
+        {
+            gravando = false;
+        }
+    }
+
+    private string Resumo() =>
+        ResumoFase.Texto(pagina is null
+            ? []
+            : [DateOnly.FromDateTime(pagina.TerceiroLugar.Resumo.DataHoraBrasilia), DateOnly.FromDateTime(pagina.Final.Resumo.DataHoraBrasilia)]);
+}

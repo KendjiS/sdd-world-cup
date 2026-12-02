@@ -37,6 +37,8 @@ public class DatabaseSeeder(ILogger<DatabaseSeeder> logger, string? seedDirector
         carregadas += await SeedJogosFasesFinaisAsync(context, jogos, cancellationToken);
         carregadas += await VincularOrigensAsync(context, jogos, Fase.Quartas, "Quartas", cancellationToken);
         carregadas += await VincularOrigensAsync(context, jogos, Fase.Semifinal, "Semifinais", cancellationToken);
+        carregadas += await VincularOrigensAsync(context, jogos, Fase.TerceiroLugar, "Terceiro lugar", cancellationToken);
+        carregadas += await VincularOrigensAsync(context, jogos, Fase.Final, "Final", cancellationToken);
         carregadas += await SeedTableAsync(context.Jogadores, "jogadores.json", SeedJogadoresAsync, context, cancellationToken);
         carregadas += await SeedTableAsync(context.RankingFifa, "ranking.json", SeedRankingAsync, context, cancellationToken);
         carregadas += await CompletarElencosAsync(context, "jogadores_complementares.json", cancellationToken);
@@ -269,20 +271,20 @@ public class DatabaseSeeder(ILogger<DatabaseSeeder> logger, string? seedDirector
 
         if (vinculados == 0)
         {
-            logger.LogInformation("Seed vínculos das {Descricao}: já gravados, nada alterado.", descricao);
+            logger.LogInformation("Seed vínculos ({Descricao}): já gravados, nada alterado.", descricao);
         }
         else
         {
             logger.LogInformation(
-                "Seed vínculos das {Descricao}: {Vinculados} vagas vinculadas aos jogos de origem.", descricao, vinculados);
+                "Seed vínculos ({Descricao}): {Vinculados} vagas vinculadas aos jogos de origem.", descricao, vinculados);
         }
 
         return vinculados > 0 ? 1 : 0;
     }
 
     /// <summary>
-    /// Quartas, semifinais, 3º lugar e final ausentes, inseridos sem vínculos de origem. Os vínculos das Quartas
-    /// e das Semifinais são gravados em seguida por <see cref="VincularOrigensAsync"/>; 3º lugar e final ficam sem vínculo.
+    /// Quartas, semifinais, 3º lugar e final ausentes, inseridos sem vínculos de origem. Os vínculos de todas essas
+    /// fases (vencedores; no 3º lugar, perdedores das Semifinais) são gravados em seguida por <see cref="VincularOrigensAsync"/>.
     /// </summary>
     private Task<int> SeedJogosFasesFinaisAsync(PortalCopaDbContext context, IReadOnlyList<JogoSeed> jogos, CancellationToken ct) =>
         InserirJogosAusentesAsync(context, jogos, [Fase.Quartas, Fase.Semifinal, Fase.TerceiroLugar, Fase.Final], "fases finais", ct);

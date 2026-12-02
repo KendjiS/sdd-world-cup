@@ -1,0 +1,98 @@
+@* Seção de um jogo da página Final (3º lugar ou Final): título, foto do estádio e o card do mata-mata
+   (layout de ../prototipo/jogos.html) ou o editor de resultado. A gravação fica com FinalPagina. *@
+@using System.Globalization
+@using PortalCopa26.Components.Pages.MataMata
+@using PortalCopa26.Models.Dtos
+
+<section class="final-secao pc-day-group" aria-labelledby="@IdTitulo">
+    <div class="final-secao-cabecalho">
+        <h2 id="@IdTitulo">@Titulo</h2>
+        <span class="badge badge-next">@FormatoPtBr.DiaPorExtenso(DateOnly.FromDateTime(Jogo.Resumo.DataHoraBrasilia))</span>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(FotoUrl))
+    {
+        <div class="card final-foto">
+            <img src="@FotoUrl" alt="@($"{Jogo.Resumo.Estadio.Nome} · {Jogo.Resumo.Estadio.Cidade}")" loading="lazy"
+                 onerror="this.closest('.final-foto').style.display='none'" />
+        </div>
+    }
+
+    <div class="pc-game-list">
+        @if (Editando)
+        {
+            <JogoMataMataEditor @key="Jogo.Id"
+                                Jogo="Jogo"
+                                Salvando="Salvando"
+                                OnSalvar="OnSalvar"
+                                OnCancelar="OnCancelar" />
+        }
+        else
+        {
+            <JogoCard @key="Jogo.Id"
+                      Jogo="Jogo.Resumo"
+                      Selo="@(Jogo.TemResultado ? "Encerrado" : "Agendado")"
+                      SeloClasse="@(Jogo.TemResultado ? "badge-done" : "badge-next")"
+                      Placar="@Placar"
+                      LadoVencedor="Jogo.LadoVencedor"
+                      RotuloVencedor="@RotuloVencedor">
+                @if (Jogo.DecididoNosPenaltis)
+                {
+                    <div class="game-time">Pênaltis @Jogo.PenaltisMandante : @Jogo.PenaltisVisitante</div>
+                }
+                @if (Jogo.Editavel)
+                {
+                    <button type="button"
+                            class="btn btn-sm btn-outline-portal mt-1"
+                            disabled="@Bloqueado"
+                            aria-label="@($"Informar resultado: {Jogo.Resumo.Mandante.Nome} x {Jogo.Resumo.Visitante.Nome}")"
+                            @onclick="() => OnIniciarEdicao.InvokeAsync(Jogo.Id)">Informar resultado</button>
+                }
+            </JogoCard>
+        }
+    </div>
+</section>
+
+@code {
+    /// <summary>Título da seção (ex.: "Disputa do 3º Lugar").</summary>
+    [Parameter, EditorRequired]
+    public string Titulo { get; set; } = string.Empty;
+
+    /// <summary>Foto do estádio; nula ou vazia, a seção aparece sem foto.</summary>
+    [Parameter]
+    public string? FotoUrl { get; set; }
+
+    [Parameter, EditorRequired]
+    public JogoMataMataDto Jogo { get; set; } = default!;
+
+    /// <summary>Selo do vencedor no card (ex.: "Campeão").</summary>
+    [Parameter, EditorRequired]
+    public string RotuloVencedor { get; set; } = string.Empty;
+
+    /// <summary>Exibe o editor no lugar do card.</summary>
+    [Parameter]
+    public bool Editando { get; set; }
+
+    /// <summary>Gravação em andamento ou outro jogo em edição: a ação "Informar resultado" fica desabilitada.</summary>
+    [Parameter]
+    public bool Bloqueado { get; set; }
+
+    [Parameter]
+    public bool Salvando { get; set; }
+
+    [Parameter]
+    public EventCallback<int> OnIniciarEdicao { get; set; }
+
+    [Parameter]
+    public EventCallback<ResultadoMataMataArgs> OnSalvar { get; set; }
+
+    [Parameter]
+    public EventCallback OnCancelar { get; set; }
+
+    private string IdTitulo => $"final-secao-{Jogo.Id}";
+
+    private string Placar =>
+        Jogo.TemResultado
+            ? string.Create(CultureInfo.InvariantCulture, $"{Jogo.GolsMandante} : {Jogo.GolsVisitante}")
+            : "— : —";
+}

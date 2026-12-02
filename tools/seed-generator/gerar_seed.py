@@ -569,6 +569,28 @@ def ler_ranking(fontes: Path, participantes: set[str]) -> list[dict]:
 # Montagem, validação e escrita
 # --------------------------------------------------------------------------- #
 
+def ler_titulos(fontes: Path) -> list[dict]:
+    """Títulos mundiais anteriores a 2026 (copa2026_titulos_mundiais.txt).
+    Linha: "Nome (COD): N - ano, ano, ...". Confere N = quantidade de anos,
+    códigos de três letras e uma única campeã por Copa, de 1930 a 2022 (22 edições)."""
+    origem = "copa2026_titulos_mundiais.txt"
+    titulos = []
+    for linha in ler(fontes / origem):
+        m = re.match(r"^\s*(.+?)\s*\(([A-Z]{3})\)\s*:\s*(\d+)\s*-\s*(.+?)\s*$", linha)
+        if not m:
+            continue
+        nome, codigo, quantidade, anos_txt = m.groups()
+        anos = sorted(int(a) for a in re.findall(r"\d{4}", anos_txt))
+        exigir(int(quantidade) == len(anos),
+               f"{origem}: {codigo} com {quantidade} títulos e {len(anos)} anos")
+        titulos.append({"codigoFifa": codigo, "nome": nome, "titulos": len(anos), "anos": anos})
+    todos = [a for t in titulos for a in t["anos"]]
+    exigir(len(todos) == 22 and len(set(todos)) == 22, f"{origem}: {len(todos)} títulos, esperado 22 sem repetição")
+    exigir(min(todos) == 1930 and max(todos) == 2022, f"{origem}: anos fora de 1930 a 2022")
+    exigir(len({t["codigoFifa"] for t in titulos}) == len(titulos), f"{origem}: seleção repetida")
+    return sorted(titulos, key=lambda t: (-t["titulos"], t["anos"][0]))
+
+
 def exigir(condicao: bool, mensagem: str) -> None:
     if not condicao:
         raise ErroSeed(mensagem)
@@ -640,6 +662,7 @@ def gerar(prototipo: Path, saida: Path) -> None:
     jogadores, com_copas = ler_jogadores(fontes, copas)
     complementos = calcular_complementos(jogadores, ler_convocados(fontes), copas)
     ranking = ler_ranking(fontes, participantes)
+    titulos = ler_titulos(fontes)
 
     # ---- Validações (spec seed-data) ----
     exigir(len(grupos) == 12, f"{len(grupos)} grupos")
@@ -694,6 +717,7 @@ def gerar(prototipo: Path, saida: Path) -> None:
         "jogadores.json": jogadores,
         "jogadores_complementares.json": complementos,
         "ranking.json": ranking,
+        "titulos_mundiais.json": titulos,
     }
     for nome, dados in arquivos.items():
         (saida / nome).write_text(
@@ -711,6 +735,7 @@ def gerar(prototipo: Path, saida: Path) -> None:
     print(f"Complementos: {len(complementos)} ({len(oficiais)} oficiais, "
           f"{len(complementos) - len(oficiais)} gerados) | {por_selecao}")
     print(f"Ranking: {len(ranking)} entradas, {len(vinculados)} vinculadas a participantes")
+    print(f"Títulos mundiais: {sum(t['titulos'] for t in titulos)} em {len(titulos)} seleções")
     print(f"Arquivos gravados em {saida.resolve()}")
 
 

@@ -1,0 +1,33 @@
+@* Destaque do campeão da Copa do Mundo FIFA 2026: fundo dourado, taça, bandeira ampliada, nome em fonte maior e
+   quantidade de títulos (já com 2026). Os confetes são opcionais, só em CSS, e somem com movimento reduzido. *@
+@using PortalCopa26.Models.Dtos
+
+<section class="campeao-painel" aria-label="@($"Campeão da Copa do Mundo FIFA 2026: {Campeao.Nome}")">
+    <div class="campeao-confetes" aria-hidden="true">
+        @for (var i = 0; i < QuantidadeConfetes; i++)
+        {
+            <span></span>
+        }
+    </div>
+
+    <div class="campeao-conteudo">
+        <div class="campeao-taca" aria-hidden="true">🏆</div>
+        <p class="campeao-titulo">Campeão da Copa do Mundo FIFA 2026</p>
+        <div class="campeao-bandeira">
+            <BandeiraSelecao CodigoFifa="@Campeao.CodigoFifa" Nome="@Campeao.Nome" Tamanho="lg" />
+        </div>
+        <h2 class="campeao-nome display-4">@Campeao.Nome</h2>
+        <p class="campeao-titulos">@TextoTitulos(Campeao.TitulosMundiais)</p>
+    </div>
+</section>
+
+@code {
+    private const int QuantidadeConfetes = 24;
+
+    [Parameter, EditorRequired]
+    public CampeaoDto Campeao { get; set; } = default!;
+
+    /// <summary>"1 título mundial" ou "N títulos mundiais".</summary>
+    public static string TextoTitulos(int quantidade) =>
+        quantidade == 1 ? "1 título mundial" : $"{quantidade} títulos mundiais";
+}

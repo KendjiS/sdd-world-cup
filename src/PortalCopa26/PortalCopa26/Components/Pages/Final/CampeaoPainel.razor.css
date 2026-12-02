@@ -1,0 +1,109 @@
+.campeao-painel {
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 2rem;
+    padding: 2rem 1.5rem;
+    border-radius: var(--pc-r-lg);
+    background: linear-gradient(135deg, #b8860b 0%, var(--pc-gold) 35%, var(--pc-gold-lt) 60%, #d4a017 100%);
+    box-shadow: 0 8px 28px rgba(245, 166, 35, 0.35);
+    color: #151f2e;
+    text-align: center;
+}
+
+.campeao-conteudo {
+    position: relative;
+    z-index: 1;
+}
+
+.campeao-taca {
+    font-size: 4rem;
+    line-height: 1;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+}
+
+.campeao-titulo {
+    margin: 0.75rem 0 1rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+/* Bandeira ampliada: vale para a imagem e para o código exibido quando ela não carrega. */
+.campeao-bandeira ::deep .bandeira {
+    width: 120px;
+    height: 90px;
+    border-radius: 6px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+
+.campeao-bandeira ::deep .bandeira-fallback {
+    font-size: 1.6rem;
+}
+
+.campeao-nome {
+    margin: 1rem 0 0.25rem;
+    font-weight: 800;
+    color: #151f2e;
+}
+
+.campeao-titulos {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+/* Confetes (opcionais): só decoração, não recebem cliques e param depois de 3 ciclos. */
+.campeao-confetes {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.campeao-confetes span {
+    position: absolute;
+    top: -12px;
+    width: 8px;
+    height: 14px;
+    border-radius: 2px;
+    opacity: 0;
+    animation-name: campeao-confete-cair;
+    animation-timing-function: linear;
+    animation-iteration-count: 3;
+}
+
+.campeao-confetes span:nth-child(1) { left: 37%; background: #ffffff; animation-delay: 0.23s; animation-duration: 2.95s; }
+.campeao-confetes span:nth-child(2) { left: 74%; background: #1a7fe8; animation-delay: 0.46s; animation-duration: 3.30s; }
+.campeao-confetes span:nth-child(3) { left: 11%; background: #f43f5e; animation-delay: 0.69s; animation-duration: 3.65s; }
+.campeao-confetes span:nth-child(4) { left: 48%; background: #22c55e; animation-delay: 0.92s; animation-duration: 4.00s; }
+.campeao-confetes span:nth-child(5) { left: 85%; background: #ffc048; animation-delay: 1.15s; animation-duration: 2.60s; }
+.campeao-confetes span:nth-child(6) { left: 22%; background: #151f2e; animation-delay: 1.38s; animation-duration: 2.95s; }
+.campeao-confetes span:nth-child(7) { left: 59%; background: #ffffff; animation-delay: 1.61s; animation-duration: 3.30s; }
+.campeao-confetes span:nth-child(8) { left: 96%; background: #1a7fe8; animation-delay: 1.84s; animation-duration: 3.65s; }
+.campeao-confetes span:nth-child(9) { left: 33%; background: #f43f5e; animation-delay: 2.07s; animation-duration: 4.00s; }
+.campeao-confetes span:nth-child(10) { left: 70%; background: #22c55e; animation-delay: 2.30s; animation-duration: 2.60s; }
+.campeao-confetes span:nth-child(11) { left: 7%; background: #ffc048; animation-delay: 2.53s; animation-duration: 2.95s; }
+.campeao-confetes span:nth-child(12) { left: 44%; background: #151f2e; animation-delay: 2.76s; animation-duration: 3.30s; }
+.campeao-confetes span:nth-child(13) { left: 81%; background: #ffffff; animation-delay: 2.99s; animation-duration: 3.65s; }
+.campeao-confetes span:nth-child(14) { left: 18%; background: #1a7fe8; animation-delay: 0.22s; animation-duration: 4.00s; }
+.campeao-confetes span:nth-child(15) { left: 55%; background: #f43f5e; animation-delay: 0.45s; animation-duration: 2.60s; }
+.campeao-confetes span:nth-child(16) { left: 92%; background: #22c55e; animation-delay: 0.68s; animation-duration: 2.95s; }
+.campeao-confetes span:nth-child(17) { left: 29%; background: #ffc048; animation-delay: 0.91s; animation-duration: 3.30s; }
+.campeao-confetes span:nth-child(18) { left: 66%; background: #151f2e; animation-delay: 1.14s; animation-duration: 3.65s; }
+.campeao-confetes span:nth-child(19) { left: 3%; background: #ffffff; animation-delay: 1.37s; animation-duration: 4.00s; }
+.campeao-confetes span:nth-child(20) { left: 40%; background: #1a7fe8; animation-delay: 1.60s; animation-duration: 2.60s; }
+.campeao-confetes span:nth-child(21) { left: 77%; background: #f43f5e; animation-delay: 1.83s; animation-duration: 2.95s; }
+.campeao-confetes span:nth-child(22) { left: 14%; background: #22c55e; animation-delay: 2.06s; animation-duration: 3.30s; }
+.campeao-confetes span:nth-child(23) { left: 51%; background: #ffc048; animation-delay: 2.29s; animation-duration: 3.65s; }
+.campeao-confetes span:nth-child(24) { left: 88%; background: #151f2e; animation-delay: 2.52s; animation-duration: 4.00s; }
+
+@keyframes campeao-confete-cair {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(420px) rotate(540deg); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .campeao-confetes {
+        display: none;
+    }
+}

@@ -1,0 +1,80 @@
+[
+  {
+    "codigoFifa": "BRA",
+    "nome": "Brasil",
+    "titulos": 5,
+    "anos": [
+      1958,
+      1962,
+      1970,
+      1994,
+      2002
+    ]
+  },
+  {
+    "codigoFifa": "ITA",
+    "nome": "Itália",
+    "titulos": 4,
+    "anos": [
+      1934,
+      1938,
+      1982,
+      2006
+    ]
+  },
+  {
+    "codigoFifa": "GER",
+    "nome": "Alemanha",
+    "titulos": 4,
+    "anos": [
+      1954,
+      1974,
+      1990,
+      2014
+    ]
+  },
+  {
+    "codigoFifa": "ARG",
+    "nome": "Argentina",
+    "titulos": 3,
+    "anos": [
+      1978,
+      1986,
+      2022
+    ]
+  },
+  {
+    "codigoFifa": "URU",
+    "nome": "Uruguai",
+    "titulos": 2,
+    "anos": [
+      1930,
+      1950
+    ]
+  },
+  {
+    "codigoFifa": "FRA",
+    "nome": "França",
+    "titulos": 2,
+    "anos": [
+      1998,
+      2018
+    ]
+  },
+  {
+    "codigoFifa": "ENG",
+    "nome": "Inglaterra",
+    "titulos": 1,
+    "anos": [
+      1966
+    ]
+  },
+  {
+    "codigoFifa": "ESP",
+    "nome": "Espanha",
+    "titulos": 1,
+    "anos": [
+      2010
+    ]
+  }
+]

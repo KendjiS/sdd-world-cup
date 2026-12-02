@@ -241,6 +241,8 @@ Na disputa, cada seleção cobra até 5 pênaltis, alternadamente. Ela termina a
 
 Todo jogo eliminatório, exceto a Final e a disputa do Terceiro Lugar, produz um classificado para a próxima fase. A Final define o campeão e o vice-campeão. A disputa do Terceiro Lugar define o 3º e o 4º colocados.
 
+O campeão é calculado a partir do resultado oficial da Final e nunca é gravado. A quantidade de títulos mundiais exibida para o campeão é o número de Copas vencidas antes de 2026, segundo `./fontes/copa2026_titulos_mundiais.txt` (campeões de 1930 a 2022, uma seleção por edição), mais o título de 2026. Uma seleção ausente desse arquivo não tem título anterior.
+
 ---
 
 ## Registro de Resultados do Mata-Mata

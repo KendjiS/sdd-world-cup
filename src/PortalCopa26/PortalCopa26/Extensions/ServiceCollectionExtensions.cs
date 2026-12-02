@@ -72,6 +72,9 @@ public static class ServiceCollectionExtensions
             services.AddScoped<IMataMataService, MataMataService>();
         }
 
+        services.AddSingleton(_ => new TitulosMundiais());
+        services.AddScoped<IFinalCopaService, FinalCopaService>();
+
         return services;
     }
 

@@ -57,6 +57,10 @@
     [Parameter]
     public LadoJogo? LadoVencedor { get; set; }
 
+    /// <summary>Texto do selo do lado vencedor (ex.: "Campeão" na Final). Padrão: "Classificado".</summary>
+    [Parameter]
+    public string RotuloVencedor { get; set; } = "Classificado";
+
     /// <summary>Conteúdo extra abaixo do estádio (ex.: pênaltis e ações).</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
@@ -80,7 +84,7 @@
                 }
                 @if (args.Vencedor)
                 {
-                    <span class="badge badge-gold">Classificado</span>
+                    <span class="badge badge-gold">@RotuloVencedor</span>
                 }
             </div>
         </div>

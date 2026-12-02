@@ -1,6 +1,6 @@
 @* Página de uma fase do mata-mata (layout de ../prototipo/jogos.html): jogos por dia, confrontos resolvidos
    pelos jogos de origem e registro do resultado oficial. Usada por Fase2.razor, Oitavas.razor, Quartas.razor e
-   Semifinais.razor. *@
+   Semifinais.razor; a página Final (Final/FinalPagina.razor) reutiliza o mesmo card, editor e resumo. *@
 @using System.Globalization
 @using PortalCopa26.Models
 @using PortalCopa26.Models.Dtos
@@ -154,23 +154,6 @@
             ? string.Create(CultureInfo.InvariantCulture, $"{jogo.GolsMandante} : {jogo.GolsVisitante}")
             : "— : —";
 
-    /// <summary>Ex.: "16 partidas · 28 de junho a 3 de julho de 2026 · horários de Brasília" ou "8 partidas · 4 a 7 de julho de 2026 · …".</summary>
-    private string Resumo()
-    {
-        if (dias is null || dias.Count == 0)
-        {
-            return "Horários de Brasília";
-        }
-
-        var total = dias.Sum(d => d.Jogos.Count);
-        var primeiro = dias[0].Data;
-        var ultimo = dias[^1].Data;
-        var periodo = primeiro == ultimo
-            ? FormatoPtBr.DiaMes(primeiro)
-            : primeiro.Month == ultimo.Month
-                ? $"{primeiro.Day} a {FormatoPtBr.DiaMes(ultimo)}"
-                : $"{FormatoPtBr.DiaMes(primeiro)} a {FormatoPtBr.DiaMes(ultimo)}";
-
-        return $"{total} {(total == 1 ? "partida" : "partidas")} · {periodo} de {ultimo.Year} · horários de Brasília";
-    }
+    private string Resumo() =>
+        ResumoFase.Texto(dias?.SelectMany(d => d.Jogos.Select(_ => d.Data)).ToList() ?? []);
 }

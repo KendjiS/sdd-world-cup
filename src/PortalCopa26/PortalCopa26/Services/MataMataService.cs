@@ -11,12 +11,12 @@ public sealed class MataMataService(
     MataMataGravacaoLock gravacaoLock) : IMataMataService
 {
     /// <summary>
-    /// Fases cujo resultado pode ser registrado: da Segunda Fase às Semifinais. Disputa do 3º lugar e Final ainda
-    /// não têm vínculos nem registro; a change que as abrir as acrescenta aqui.
+    /// Fases cujo resultado pode ser registrado: todo o mata-mata, da Segunda Fase à Final, incluindo a disputa
+    /// do 3º lugar. Só os jogos da fase de grupos ficam de fora (têm registro próprio).
     /// </summary>
     public static readonly IReadOnlySet<Fase> FasesComRegistro = new HashSet<Fase>
     {
-        Fase.SegundaFase, Fase.Oitavas, Fase.Quartas, Fase.Semifinal
+        Fase.SegundaFase, Fase.Oitavas, Fase.Quartas, Fase.Semifinal, Fase.TerceiroLugar, Fase.Final
     };
 
     public async Task<IReadOnlyList<DiaJogosMataMataDto>> ObterFaseAsync(Fase fase, CancellationToken cancellationToken = default)

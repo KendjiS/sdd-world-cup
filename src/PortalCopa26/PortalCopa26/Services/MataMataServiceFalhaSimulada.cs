@@ -5,7 +5,7 @@ namespace PortalCopa26.Services;
 
 /// <summary>
 /// Interruptor de teste: falha toda gravação de resultado, para verificar a mensagem de erro das páginas Fase2,
-/// Oitavas, Quartas e Semifinais. Só é registrado com <c>Testes:FalhaGravacaoMataMata=true</c>; sem essa configuração não é usado.
+/// Oitavas, Quartas, Semifinais e Final. Só é registrado com <c>Testes:FalhaGravacaoMataMata=true</c>; sem essa configuração não é usado.
 /// </summary>
 public sealed class MataMataServiceFalhaSimulada(IMataMataService interno) : IMataMataService
 {
