@@ -63,6 +63,14 @@
 
   Confirmar que o banco real não foi alterado
 
+## 7. Placar de pênaltis possível (revisão pelas regras FIFA)
+
+- [x] 7.1 Criar `Services/MataMata/RegraPenaltis.cs` com `Possivel(int a, int b)` (design, D2): V ≤ 4 ⇒ V − P ≤ 3; V = 5 ⇒ P ∈ {3, 4}; V ≥ 6 ⇒ V − P = 1. Verificar com testes unitários que comparam a regra a uma enumeração das disputas (até 5 cobranças alternadas, fim antecipado, morte súbita) para todo par de 0 a 30, e com os casos 4x0, 5x2 e 7x5 (inválidos) e 3x0, 4x1, 5x3, 5x4 e 8x7 (válidos, nos dois sentidos)
+- [x] 7.2 Acrescentar a `MensagensMataMata` a constante "Placar de pênaltis impossível em uma disputa oficial." e aplicar `RegraPenaltis` em `SalvarResultadoAsync`, depois das validações de faixa e de pênaltis empatados. Verificar com testes do serviço: os cenários "Placar de pênaltis impossível é rejeitado" (nada é gravado) e "Placares de pênaltis possíveis são aceitos"
+- [x] 7.3 Aplicar a mesma regra e a mesma mensagem em `JogoMataMataEditor.razor`. Verificar no navegador, numa cópia do banco, que França 1 x 1 Suécia com 4 x 0 nos pênaltis exibe a mensagem e não grava, e que 5 x 4 grava
+- [x] 7.4 Rodar `dotnet test` completo e confirmar que todos os testes passam
+- [x] 7.5 Atualizar `docs/RegrasCopa2026.md` ("Registro de Resultados do Mata-Mata") com a regra do placar possível e a nova mensagem
+
 ## Workflow follow-up
 
 - Observação: Fase2 e Oitavas não estão em "Capacidades Principais" do `CLAUDE.md`. Cabe ao desenvolvedor decidir se atualiza o documento.

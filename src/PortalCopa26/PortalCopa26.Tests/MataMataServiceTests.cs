@@ -98,6 +98,10 @@ public class MataMataServiceTests
     [InlineData(31, 0, null, null, "Informe de 0 a 30.")]
     [InlineData(-1, 0, null, null, "Informe de 0 a 30.")]
     [InlineData(1, 1, 31, 0, "Informe de 0 a 30.")]
+    [InlineData(1, 1, 4, 0, MensagensMataMata.PenaltisImpossiveis)]
+    [InlineData(1, 1, 5, 2, MensagensMataMata.PenaltisImpossiveis)]
+    [InlineData(1, 1, 7, 5, MensagensMataMata.PenaltisImpossiveis)]
+    [InlineData(1, 1, 0, 4, MensagensMataMata.PenaltisImpossiveis)]
     public async Task EntradaInvalida_NadaGravado(int? gm, int? gv, int? pm, int? pv, string mensagem)
     {
         await using var banco = await BancoDeTeste.CriarAsync();
@@ -108,6 +112,29 @@ public class MataMataServiceTests
 
         Assert.Equal(mensagem, erro.Message);
         Assert.Equal((null, null), await GolsAsync(banco, "Segundafase 2"));
+    }
+
+    [Theory]
+    [InlineData(3, 0, LadoJogo.Mandante)]
+    [InlineData(4, 1, LadoJogo.Mandante)]
+    [InlineData(5, 3, LadoJogo.Mandante)]
+    [InlineData(5, 4, LadoJogo.Mandante)]
+    [InlineData(8, 7, LadoJogo.Mandante)]
+    [InlineData(0, 3, LadoJogo.Visitante)]
+    [InlineData(4, 5, LadoJogo.Visitante)]
+    [InlineData(7, 8, LadoJogo.Visitante)]
+    public async Task PenaltisPossiveis_Gravados(int pm, int pv, LadoJogo vencedor)
+    {
+        await using var banco = await BancoDeTeste.CriarAsync();
+        var servico = banco.CriarMataMata();
+        var id = await IdAsync(banco, "Segundafase 2");
+
+        await servico.SalvarResultadoAsync(id, 1, 1, pm, pv);
+
+        var jogo = await JogoFaseAsync(servico, Fase.SegundaFase, "Segundafase 2");
+        Assert.Equal((1, 1), (jogo.GolsMandante, jogo.GolsVisitante));
+        Assert.True(jogo.DecididoNosPenaltis);
+        Assert.Equal(vencedor, jogo.LadoVencedor);
     }
 
     [Fact]

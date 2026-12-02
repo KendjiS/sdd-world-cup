@@ -1,10 +1,10 @@
-# Spec Delta
+# chaveamento-mata-mata Specification
 
 ## Purpose
 
 Define como o mata-mata da Copa 2026 é encadeado: como cada vaga de um jogo eliminatório é resolvida a partir do jogo de origem, como o vencedor e o perdedor de um jogo são determinados a partir do resultado oficial, e como o registro de resultados se propaga entre as fases.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Participante resolvido pelo jogo de origem
 Uma vaga de jogo eliminatório que referencia um jogo de origem SHALL ser ocupada pelo vencedor (ou pelo perdedor, conforme o tipo da vaga) desse jogo. O participante SHALL ser calculado a cada consulta e SHALL NOT ser gravado no jogo que recebe a vaga. Enquanto o jogo de origem não tiver vencedor, a vaga SHALL ficar indefinida e exibir sua descrição (ex.: "Venc. Segundafase 1").
@@ -95,6 +95,17 @@ O sistema SHALL permitir gravar, alterar ou remover o resultado oficial de um jo
 #### Scenario: Jogo fora das fases liberadas
 - **WHEN** se tenta gravar um resultado em um jogo da fase de grupos ou das quartas de final por este registro
 - **THEN** nada é gravado e a operação é rejeitada
+
+### Requirement: Placar de pênaltis possível
+O placar dos pênaltis de um jogo eliminatório SHALL ser possível no formato oficial da disputa (`docs/RegrasCopa2026.md`, "Pênaltis"): até 5 cobranças alternadas por seleção, com fim antecipado quando uma não pode mais alcançar a outra, e morte súbita depois. Sendo V os pênaltis do vencedor e P os do perdedor: com V até 4, V − P SHALL ser no máximo 3; com V = 5, P SHALL ser 3 ou 4; com V a partir de 6, V − P SHALL ser 1.
+
+#### Scenario: Placar de pênaltis impossível é rejeitado
+- **WHEN** se tenta gravar França 1 x 1 Suécia com 4 x 0, 5 x 2 ou 7 x 5 nos pênaltis
+- **THEN** nada é gravado e o erro "Placar de pênaltis impossível em uma disputa oficial." é retornado
+
+#### Scenario: Placares de pênaltis possíveis são aceitos
+- **WHEN** se grava França 1 x 1 Suécia com 3 x 0, 4 x 1, 5 x 3, 5 x 4 ou 8 x 7 nos pênaltis (em qualquer um dos lados)
+- **THEN** o resultado é gravado e a seleção com mais pênaltis é a vencedora
 
 ### Requirement: Propagação de mudança de vencedor
 Quando a gravação ou a remoção de um resultado mudar o vencedor de um jogo, ou deixá-lo sem vencedor, os resultados oficiais dos jogos que dependem dele SHALL ser removidos na mesma operação, de forma transitiva, porque o confronto deixou de ser o mesmo. Se o vencedor não mudar, os jogos dependentes SHALL ficar intactos.

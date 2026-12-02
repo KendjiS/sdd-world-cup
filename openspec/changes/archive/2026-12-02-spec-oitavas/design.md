@@ -10,6 +10,8 @@ Motivação em `proposal.md`. Estado atual relevante:
 - `GrupoService.SalvarResultadoAsync` é o modelo de gravação de resultado oficial: valida 0–30 por `PlacarRegras` e grava com `ExecuteUpdateAsync`. `JogoGrupoEditor.razor` é o modelo de editor (Salvar/Limpar/Cancelar).
 - O layout do protótipo `../prototipo/jogos.html` já está implementado em `Components/Shared/JogoCard.razor` (+ `.razor.css`), `JogosDataHeader.razor` e nas classes `pc-page`, `pc-day-group` e `pc-game-list` de `wwwroot/css/portal.css`.
 - `docs/EstruturaDados.md`: classificações não são persistidas, são calculadas. Os cálculos ficam em serviços.
+- `docs/RegrasCopa2026.md` (seções "Mata-Mata" a "Resultados Oficiais e Simulações no Mata-Mata") é a base de regras desta change: chaveamento por referência ao jogo de origem, prorrogação somada aos gols, pênaltis, registro, propagação e isolamento das simulações. As regras foram conferidas com o regulamento da FIFA para 2026.
+- **Numeração:** o `Numero` do seed (73–104) segue a ordem cronológica dos jogos nas fontes, e o `Rotulo` ("Segundafase N", "Oitavas N") segue os arquivos de `./fontes`. Nenhum dos dois é a numeração oficial da FIFA. Exemplo: Brasil x Japão é o `Numero` 74 no seed, mas é um jogo de 1º do Grupo C, que a FIFA numera como jogo 76. Telas e mensagens usam o `Rotulo`. Nenhuma regra desta change depende do número FIFA.
 
 ## Goals / Non-Goals
 
@@ -22,6 +24,9 @@ Motivação em `proposal.md`. Estado atual relevante:
 - Vincular as vagas das quartas, semifinais, 3º lugar e final. O gerador já grava as origens no JSON, mas o seeder desta change só aplica as das Oitavas.
 - Resolver confrontos na página Jogos ou na Landing Page. Elas continuam exibindo a descrição da vaga.
 - Simular o mata-mata (`SimulacaoJogo` não muda).
+- Montar a Segunda Fase a partir de uma classificação (vagas FIFA 73–88 e Anexo C, com as 495 combinações dos terceiros colocados). Nos resultados oficiais, os confrontos já vêm resolvidos de `copa2026_Jogos_Segunda_fase.txt`. A montagem fica para o futuro simulador de mata-mata.
+- Cartões e suspensões. O portal não registra cartões. A regra está em `RegrasCopa2026.md` só como informação.
+- Critérios de desempate da fase de grupos. O regulamento FIFA 2026 aplica o confronto direto antes do saldo geral, mas o RN-01 de `./fontes` e `RegrasCopa2026.md` usam o saldo geral primeiro. A divergência fica pendente de decisão, fora desta change.
 - **Dívida registrada:** `/jogos` e a Landing Page continuarão mostrando "— : —" e "Venc. Segundafase N" mesmo com vencedor definido. `RegrasCopa2026.md` pede que a página Jogos exiba os resultados oficiais; isso fica para uma change própria, que pode reutilizar `IMataMataService`.
 
 ## Decisions
@@ -43,6 +48,8 @@ Invariantes garantidos por check constraints em `JogoConfiguration` (entram na m
 
 ### D2. Pênaltis em campos próprios; prorrogação somada aos gols
 Novos campos `PenaltisMandante`/`PenaltisVisitante` (`int?`). `GolsMandante`/`GolsVisitante` passam a ser o placar final, com a prorrogação incluída. Para decidir o vencedor, basta saber se houve pênaltis e o resultado deles. Não há flag de prorrogação, porque nenhuma tela ou regra desta change precisa distinguir vitória no tempo normal de vitória na prorrogação (o que pode ser acrescentado depois sem mudar a regra do vencedor).
+
+A disputa de pênaltis segue o formato oficial: até 5 cobranças alternadas por seleção, com fim antecipado e morte súbita depois. Só alguns placares são possíveis nesse formato. Sendo V os pênaltis do vencedor e P os do perdedor, são válidos: V ≤ 4 com V − P ≤ 3; V = 5 com P ∈ {3, 4}; V ≥ 6 com V − P = 1. A regra fica em `RegraPenaltis.Possivel(int a, int b)`, uma função pura em `Services/MataMata`, usada pelo serviço e pelo editor. A faixa de 0 a 30 continua valendo e é verificada antes. Para chegar a essa regra, as disputas foram enumeradas simulando cada cobrança.
 
 ### D3. Resolução do chaveamento em um componente puro
 Novo `Services/MataMata/ResolvedorChaveamento.cs` (estático, sem EF):

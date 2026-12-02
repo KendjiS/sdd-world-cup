@@ -14,7 +14,9 @@ O portal já carrega os 32 jogos do mata-mata, mas eles são somente leitura e a
 - **Interface**: duas novas páginas, `Fase2` (`/fase2`) e `Oitavas` (`/oitavas`), no layout do protótipo `../prototipo/jogos.html` (cards de jogo agrupados por dia). Cada card mostra as seleções, o estádio, a cidade, a data, o horário de Brasília e o placar, e tem um editor de resultado.
 - **Menu**: os itens "Fase2" e "Oitavas" entram na barra de navegação, depois de "Grupos".
 
-Fora do escopo: simulador do mata-mata, páginas e vínculos de quartas, semifinais, 3º lugar e final, alterações na página Jogos e na Landing Page (registradas como dívida no design).
+As regras seguem `docs/RegrasCopa2026.md` (seções de mata-mata), conferidas com o regulamento da FIFA para 2026. Isso inclui a validação de que o placar dos pênaltis é possível no formato oficial da disputa (até 5 cobranças por seleção, com fim antecipado e morte súbita).
+
+Fora do escopo: simulador do mata-mata (incluindo a montagem da Segunda Fase pelo Anexo C da FIFA), páginas e vínculos de quartas, semifinais, 3º lugar e final, alterações na página Jogos e na Landing Page (registradas como dívida no design), cartões e suspensões, e a revisão dos critérios de desempate da fase de grupos.
 
 ## Capabilities
 

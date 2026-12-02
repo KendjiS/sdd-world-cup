@@ -52,7 +52,7 @@ Cada jogo SHALL ser exibido em um card no layout de `../prototipo/jogos.html`: j
 - **THEN** os jogos aparecem agrupados por data em ordem cronológica, com a quantidade de jogos de cada dia
 
 ### Requirement: Informar resultado pela página
-Cada card com as duas seleções definidas SHALL oferecer a ação "Informar resultado", que abre um editor com os gols de cada lado e, quando os gols forem iguais, os pênaltis de cada lado. O editor SHALL ter as ações Salvar, Limpar e Cancelar. Os erros de validação de "Registro de resultado de jogo eliminatório" SHALL ser exibidos no editor, e nada SHALL ser gravado enquanto houver erro.
+Cada card com as duas seleções definidas SHALL oferecer a ação "Informar resultado", que abre um editor com os gols de cada lado e, quando os gols forem iguais, os pênaltis de cada lado. O editor SHALL ter as ações Salvar, Limpar e Cancelar. Os erros de validação de "Registro de resultado de jogo eliminatório" e de "Placar de pênaltis possível" SHALL ser exibidos no editor, e nada SHALL ser gravado enquanto houver erro.
 
 #### Scenario: Salvar resultado
 - **WHEN** o visitante informa França 2 x 1 Suécia em "Segundafase 2" e salva
@@ -61,6 +61,10 @@ Cada card com as duas seleções definidas SHALL oferecer a ação "Informar res
 #### Scenario: Campos de pênaltis no empate
 - **WHEN** o visitante informa gols iguais para os dois lados no editor
 - **THEN** os campos de pênaltis aparecem e são obrigatórios para salvar
+
+#### Scenario: Placar de pênaltis impossível no editor
+- **WHEN** o visitante informa França 1 x 1 Suécia com 4 x 0 nos pênaltis e salva
+- **THEN** o editor exibe "Placar de pênaltis impossível em uma disputa oficial." e nada é gravado
 
 #### Scenario: Confronto indefinido não é editável
 - **GIVEN** que "Segundafase 1" não tem vencedor

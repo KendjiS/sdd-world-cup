@@ -9,6 +9,7 @@ public static class MensagensMataMata
     public const string PenaltisParciais = "Informe os pênaltis das duas seleções.";
     public const string PenaltisEmpatados = "Os pênaltis não podem terminar empatados.";
     public const string PenaltisSemEmpate = "Pênaltis só valem com empate no placar.";
+    public const string PenaltisImpossiveis = "Placar de pênaltis impossível em uma disputa oficial.";
     public const string ConfrontoIndefinido = "O confronto ainda não está definido.";
     public const string FalhaGravacao = "Não foi possível salvar o resultado. Tente novamente.";
 
@@ -46,6 +47,11 @@ public static class MensagensMataMata
             return PenaltisParciais;
         }
 
-        return penaltisMandante == penaltisVisitante ? PenaltisEmpatados : null;
+        if (penaltisMandante == penaltisVisitante)
+        {
+            return PenaltisEmpatados;
+        }
+
+        return RegraPenaltis.Possivel(penaltisMandante!.Value, penaltisVisitante!.Value) ? null : PenaltisImpossiveis;
     }
 }
