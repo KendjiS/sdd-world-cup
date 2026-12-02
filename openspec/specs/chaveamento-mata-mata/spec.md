@@ -52,7 +52,7 @@ Um jogo eliminatório com resultado oficial SHALL ter exatamente um vencedor e u
 - **THEN** não há vencedor nem perdedor
 
 ### Requirement: Registro de resultado de jogo eliminatório
-O sistema SHALL permitir gravar, alterar ou remover o resultado oficial de um jogo da Segunda Fase ou das Oitavas, com gols de 0 a 30 para os dois lados. Com gols iguais, os pênaltis (0 a 30 para os dois lados, diferentes entre si) SHALL ser obrigatórios; com gols diferentes, SHALL NOT haver pênaltis. Resultado com seleção indefinida SHALL ser rejeitado. As mensagens de erro terminam com ponto final.
+O sistema SHALL permitir gravar, alterar ou remover o resultado oficial de um jogo da Segunda Fase, das Oitavas, das Quartas de Final ou das Semifinais, com gols de 0 a 30 para os dois lados. Com gols iguais, os pênaltis (0 a 30 para os dois lados, diferentes entre si) SHALL ser obrigatórios; com gols diferentes, SHALL NOT haver pênaltis. Resultado com seleção indefinida SHALL ser rejeitado. As mensagens de erro terminam com ponto final.
 
 #### Scenario: Resultado com vencedor nos gols
 - **WHEN** o resultado França 2 x 1 Suécia é gravado em "Segundafase 2"
@@ -92,9 +92,19 @@ O sistema SHALL permitir gravar, alterar ou remover o resultado oficial de um jo
 - **WHEN** o resultado é removido (gols e pênaltis vazios)
 - **THEN** o jogo fica sem resultado e sem vencedor
 
+#### Scenario: Resultado de uma semifinal
+- **GIVEN** que "Quartas 1" tem resultado oficial com vencedor, e "Semifinal 1" tem as duas vagas definidas
+- **WHEN** se grava um resultado em "Semifinal 1"
+- **THEN** o resultado é gravado com as mesmas regras de gols e pênaltis das demais fases
+
 #### Scenario: Jogo fora das fases liberadas
-- **WHEN** se tenta gravar um resultado em um jogo da fase de grupos ou das quartas de final por este registro
+- **WHEN** se tenta gravar um resultado em um jogo da fase de grupos, na disputa do terceiro lugar ou na final por este registro
 - **THEN** nada é gravado e a operação é rejeitada
+
+#### Scenario: Vitória na prorrogação em uma quarta de final
+- **GIVEN** que "Quartas 1" é Brasil x Alemanha, empatado em 1 x 1 no tempo regulamentar, e o Brasil marcou mais um gol na prorrogação
+- **WHEN** se grava Brasil 2 x 1 Alemanha em "Quartas 1", sem pênaltis
+- **THEN** o resultado é gravado e o Brasil é o vencedor
 
 ### Requirement: Placar de pênaltis possível
 O placar dos pênaltis de um jogo eliminatório SHALL ser possível no formato oficial da disputa (`docs/RegrasCopa2026.md`, "Pênaltis"): até 5 cobranças alternadas por seleção, com fim antecipado quando uma não pode mais alcançar a outra, e morte súbita depois. Sendo V os pênaltis do vencedor e P os do perdedor: com V até 4, V − P SHALL ser no máximo 3; com V = 5, P SHALL ser 3 ou 4; com V a partir de 6, V − P SHALL ser 1.
@@ -126,6 +136,17 @@ Quando a gravação ou a remoção de um resultado mudar o vencedor de um jogo, 
 - **WHEN** o resultado de "Segundafase 9" é removido
 - **THEN** o mandante de "Oitavas 5" volta a "Venc. Segundafase 9"
 - **AND** o resultado de "Oitavas 5" é removido
+
+#### Scenario: Cascata em três níveis
+- **GIVEN** que o Brasil venceu "Oitavas 1" e "Quartas 1", e "Semifinal 1" tem resultado gravado
+- **WHEN** o resultado de "Oitavas 1" é alterado e o Brasil deixa de ser o vencedor
+- **THEN** o mandante de "Quartas 1" passa a ser o novo vencedor de "Oitavas 1" e o resultado de "Quartas 1" é removido
+- **AND** o mandante de "Semifinal 1" volta a "Venc. Quartas 1" e o resultado de "Semifinal 1" é removido
+
+#### Scenario: Placar de uma quarta alterado sem mudar o vencedor
+- **GIVEN** que "Quartas 1" tem Brasil 2 x 1 Alemanha e "Semifinal 1" tem resultado gravado
+- **WHEN** o resultado de "Quartas 1" é alterado para Brasil 3 x 0 Alemanha
+- **THEN** o resultado de "Semifinal 1" é mantido
 
 #### Scenario: Falha na gravação não deixa estado parcial
 - **WHEN** a gravação de um resultado falha depois de iniciada
