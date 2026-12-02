@@ -1,13 +1,15 @@
-@* Card de um jogo: mandante x visitante, horário (Brasília), grupo ou rótulo do mata-mata e estádio. *@
+@* Card de um jogo: mandante x visitante, horário (Brasília), grupo ou rótulo do mata-mata e estádio.
+   Os parâmetros opcionais (placar, classe do selo, vencedor e conteúdo extra) são usados pelo mata-mata. *@
 @using PortalCopa26.Models
 @using PortalCopa26.Models.Dtos
+@using PortalCopa26.Services.MataMata
 
 <article class="game-card" aria-label="Jogo @Jogo.Numero: @Jogo.Mandante.Nome x @Jogo.Visitante.Nome">
-    @LadoDoJogo((Jogo.Mandante, false))
+    @LadoDoJogo((Jogo.Mandante, false, LadoVencedor == LadoJogo.Mandante))
 
     <div class="game-center">
-        <span class="badge badge-next">@Selo</span>
-        <div class="game-score">— : —</div>
+        <span class="badge @SeloClasse">@Selo</span>
+        <div class="game-score">@Placar</div>
         <div class="game-time">
             @FormatoPtBr.Hora(Jogo.DataHoraBrasilia)
             @if (Jogo.Grupo is not null)
@@ -28,9 +30,10 @@
                 </div>
             }
         </div>
+        @ChildContent
     </div>
 
-    @LadoDoJogo((Jogo.Visitante, true))
+    @LadoDoJogo((Jogo.Visitante, true, LadoVencedor == LadoJogo.Visitante))
 </article>
 
 @code {
@@ -42,13 +45,29 @@
     [Parameter]
     public string Selo { get; set; } = "Agendado";
 
+    /// <summary>Classe CSS do selo (ex.: <c>badge-done</c> para "Encerrado").</summary>
+    [Parameter]
+    public string SeloClasse { get; set; } = "badge-next";
+
+    /// <summary>Placar exibido no centro do card.</summary>
+    [Parameter]
+    public string Placar { get; set; } = "— : —";
+
+    /// <summary>Lado classificado, destacado no card (mata-mata).</summary>
+    [Parameter]
+    public LadoJogo? LadoVencedor { get; set; }
+
+    /// <summary>Conteúdo extra abaixo do estádio (ex.: pênaltis e ações).</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
     /// <summary>Exibe país, capacidade do estádio e número do jogo.</summary>
     [Parameter]
     public bool ExibirDetalhesEstadio { get; set; }
 
-    private RenderFragment<(LadoJogoDto Lado, bool Visitante)> LadoDoJogo => args => __builder =>
+    private RenderFragment<(LadoJogoDto Lado, bool Visitante, bool Vencedor)> LadoDoJogo => args => __builder =>
     {
-        <div class="team-side @(args.Visitante ? "away" : null)">
+        <div class="team-side @(args.Visitante ? "away" : null) @(args.Vencedor ? "vencedor" : null)">
             @if (args.Lado.Definido)
             {
                 <BandeiraSelecao CodigoFifa="@(args.Lado.CodigoFifa!)" Nome="@args.Lado.Nome" Tamanho="sm" />
@@ -58,6 +77,10 @@
                 @if (args.Lado.Definido)
                 {
                     <div class="team-code">@args.Lado.CodigoFifa</div>
+                }
+                @if (args.Vencedor)
+                {
+                    <span class="badge badge-gold">Classificado</span>
                 }
             </div>
         </div>

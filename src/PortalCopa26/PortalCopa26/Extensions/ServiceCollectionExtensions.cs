@@ -60,6 +60,17 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<SimulacaoGravacaoLock>();
         services.AddScoped<FaseGruposConsulta>();
         services.AddScoped<ISimuladorService, SimuladorService>();
+        services.AddSingleton<MataMataGravacaoLock>();
+        // Interruptor de teste: com Testes:FalhaGravacaoMataMata=true, toda gravação de resultado do mata-mata falha.
+        if (configuration.GetValue<bool>("Testes:FalhaGravacaoMataMata"))
+        {
+            services.AddScoped<MataMataService>();
+            services.AddScoped<IMataMataService>(sp => new MataMataServiceFalhaSimulada(sp.GetRequiredService<MataMataService>()));
+        }
+        else
+        {
+            services.AddScoped<IMataMataService, MataMataService>();
+        }
 
         return services;
     }

@@ -1,0 +1,129 @@
+# Spec Delta
+
+## Purpose
+
+Define como o mata-mata da Copa 2026 é encadeado: como cada vaga de um jogo eliminatório é resolvida a partir do jogo de origem, como o vencedor e o perdedor de um jogo são determinados a partir do resultado oficial, e como o registro de resultados se propaga entre as fases.
+
+## ADDED Requirements
+
+### Requirement: Participante resolvido pelo jogo de origem
+Uma vaga de jogo eliminatório que referencia um jogo de origem SHALL ser ocupada pelo vencedor (ou pelo perdedor, conforme o tipo da vaga) desse jogo. O participante SHALL ser calculado a cada consulta e SHALL NOT ser gravado no jogo que recebe a vaga. Enquanto o jogo de origem não tiver vencedor, a vaga SHALL ficar indefinida e exibir sua descrição (ex.: "Venc. Segundafase 1").
+
+#### Scenario: Vencedor ocupa a vaga das Oitavas
+- **GIVEN** que o resultado oficial Brasil 2 x 0 Japão está gravado no jogo "Segundafase 9"
+- **WHEN** o jogo "Oitavas 5" é consultado
+- **THEN** o mandante de "Oitavas 5" é o Brasil
+- **AND** o visitante continua indefinido, descrito como "Venc. Segundafase 10"
+
+#### Scenario: Jogo de origem sem resultado
+- **GIVEN** que o jogo "Segundafase 1" não tem resultado oficial
+- **WHEN** o jogo "Oitavas 1" é consultado
+- **THEN** o mandante de "Oitavas 1" é indefinido, descrito como "Venc. Segundafase 1"
+
+#### Scenario: Seleção não é copiada para a fase seguinte
+- **GIVEN** que o Brasil venceu "Segundafase 9"
+- **WHEN** o registro gravado de "Oitavas 5" é lido diretamente
+- **THEN** ele não guarda nenhuma seleção, apenas a referência a "Segundafase 9"
+
+### Requirement: Encadeamento entre fases
+A resolução de participantes SHALL seguir a referência ao jogo de origem em qualquer profundidade, de modo que uma vaga cujo jogo de origem também tem vagas resolvidas por referência funcione sem regra específica de fase.
+
+#### Scenario: Vaga resolvida em dois níveis
+- **GIVEN** um jogo A cujos dois lados têm seleção definida, um jogo B cujo mandante é "Venc. A", e um jogo C cujo mandante é "Venc. B"
+- **AND** que A e B têm resultado oficial com vencedor
+- **WHEN** C é consultado
+- **THEN** o mandante de C é o vencedor de B, que por sua vez enfrentou o vencedor de A
+
+### Requirement: Vencedor de um jogo eliminatório
+Um jogo eliminatório com resultado oficial SHALL ter exatamente um vencedor e um perdedor. Os gols informados SHALL incluir a prorrogação. Vence quem marcar mais gols. Com gols iguais, vence quem marcar mais na disputa de pênaltis. Um jogo sem resultado oficial SHALL NOT ter vencedor nem perdedor.
+
+#### Scenario: Vitória no tempo regulamentar ou na prorrogação
+- **GIVEN** que "Segundafase 9" tem o resultado oficial Brasil 2 x 1 Japão
+- **WHEN** o vencedor de "Segundafase 9" é consultado
+- **THEN** o vencedor é o Brasil e o perdedor é o Japão
+
+#### Scenario: Vitória nos pênaltis
+- **GIVEN** que "Segundafase 9" tem o resultado oficial Brasil 1 x 1 Japão, com Japão 5 x 4 nos pênaltis
+- **WHEN** o vencedor de "Segundafase 9" é consultado
+- **THEN** o vencedor é o Japão e o perdedor é o Brasil
+
+#### Scenario: Jogo sem resultado
+- **WHEN** o vencedor de um jogo eliminatório sem resultado oficial é consultado
+- **THEN** não há vencedor nem perdedor
+
+### Requirement: Registro de resultado de jogo eliminatório
+O sistema SHALL permitir gravar, alterar ou remover o resultado oficial de um jogo da Segunda Fase ou das Oitavas, com gols de 0 a 30 para os dois lados. Com gols iguais, os pênaltis (0 a 30 para os dois lados, diferentes entre si) SHALL ser obrigatórios; com gols diferentes, SHALL NOT haver pênaltis. Resultado com seleção indefinida SHALL ser rejeitado. As mensagens de erro terminam com ponto final.
+
+#### Scenario: Resultado com vencedor nos gols
+- **WHEN** o resultado França 2 x 1 Suécia é gravado em "Segundafase 2"
+- **THEN** o resultado é gravado sem pênaltis e a França é a vencedora
+
+#### Scenario: Empate sem pênaltis é rejeitado
+- **WHEN** se tenta gravar França 1 x 1 Suécia em "Segundafase 2" sem informar pênaltis
+- **THEN** nada é gravado e o erro "Em caso de empate, informe os pênaltis." é retornado
+
+#### Scenario: Pênaltis empatados são rejeitados
+- **WHEN** se tenta gravar França 1 x 1 Suécia com 4 x 4 nos pênaltis
+- **THEN** nada é gravado e o erro "Os pênaltis não podem terminar empatados." é retornado
+
+#### Scenario: Pênaltis sem empate são rejeitados
+- **WHEN** se tenta gravar França 2 x 1 Suécia com pênaltis informados
+- **THEN** nada é gravado e o erro "Pênaltis só valem com empate no placar." é retornado
+
+#### Scenario: Valor fora da faixa
+- **WHEN** se tenta gravar 31 gols ou um valor negativo em qualquer campo
+- **THEN** nada é gravado e o erro "Informe de 0 a 30." é retornado
+
+#### Scenario: Gols de um lado só
+- **WHEN** se tenta gravar apenas os gols da França em "Segundafase 2"
+- **THEN** nada é gravado e o erro "Informe os gols das duas seleções." é retornado
+
+#### Scenario: Pênaltis de um lado só
+- **WHEN** se tenta gravar França 1 x 1 Suécia com pênaltis informados só para a França
+- **THEN** nada é gravado e o erro "Informe os pênaltis das duas seleções." é retornado
+
+#### Scenario: Confronto indefinido
+- **GIVEN** que "Segundafase 1" ainda não tem vencedor
+- **WHEN** se tenta gravar um resultado em "Oitavas 1"
+- **THEN** nada é gravado e o erro "O confronto ainda não está definido." é retornado
+
+#### Scenario: Remover resultado
+- **GIVEN** que "Segundafase 2" tem resultado gravado
+- **WHEN** o resultado é removido (gols e pênaltis vazios)
+- **THEN** o jogo fica sem resultado e sem vencedor
+
+#### Scenario: Jogo fora das fases liberadas
+- **WHEN** se tenta gravar um resultado em um jogo da fase de grupos ou das quartas de final por este registro
+- **THEN** nada é gravado e a operação é rejeitada
+
+### Requirement: Propagação de mudança de vencedor
+Quando a gravação ou a remoção de um resultado mudar o vencedor de um jogo, ou deixá-lo sem vencedor, os resultados oficiais dos jogos que dependem dele SHALL ser removidos na mesma operação, de forma transitiva, porque o confronto deixou de ser o mesmo. Se o vencedor não mudar, os jogos dependentes SHALL ficar intactos.
+
+#### Scenario: Vencedor alterado limpa as Oitavas
+- **GIVEN** que "Segundafase 9" tem Brasil 2 x 0 Japão e "Oitavas 5" tem resultado gravado
+- **WHEN** o resultado de "Segundafase 9" é alterado para Brasil 0 x 1 Japão
+- **THEN** o mandante de "Oitavas 5" passa a ser o Japão
+- **AND** o resultado de "Oitavas 5" é removido
+
+#### Scenario: Placar alterado sem mudar o vencedor
+- **GIVEN** que "Segundafase 9" tem Brasil 2 x 0 Japão e "Oitavas 5" tem resultado gravado
+- **WHEN** o resultado de "Segundafase 9" é alterado para Brasil 3 x 1 Japão
+- **THEN** o resultado de "Oitavas 5" é mantido
+
+#### Scenario: Resultado de origem removido
+- **GIVEN** que "Segundafase 9" e "Oitavas 5" têm resultados gravados
+- **WHEN** o resultado de "Segundafase 9" é removido
+- **THEN** o mandante de "Oitavas 5" volta a "Venc. Segundafase 9"
+- **AND** o resultado de "Oitavas 5" é removido
+
+#### Scenario: Falha na gravação não deixa estado parcial
+- **WHEN** a gravação de um resultado falha depois de iniciada
+- **THEN** nem o resultado do jogo nem os resultados dos jogos dependentes são alterados
+
+### Requirement: Resultados oficiais isolados das simulações
+O registro de resultados do mata-mata SHALL alterar apenas resultados oficiais e SHALL NOT criar, alterar ou remover simulações nem resultados simulados.
+
+#### Scenario: Simulação preservada
+- **GIVEN** que existe uma simulação gravada
+- **WHEN** um resultado oficial da Segunda Fase é gravado
+- **THEN** a simulação e seus resultados simulados permanecem inalterados

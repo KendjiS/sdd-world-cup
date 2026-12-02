@@ -9,7 +9,9 @@
     "mandante": "MEX",
     "visitante": "RSA",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 2,
@@ -21,7 +23,9 @@
     "mandante": "KOR",
     "visitante": "CZE",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 3,
@@ -33,7 +37,9 @@
     "mandante": "CAN",
     "visitante": "BIH",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 4,
@@ -45,7 +51,9 @@
     "mandante": "USA",
     "visitante": "PAR",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 5,
@@ -57,7 +65,9 @@
     "mandante": "QAT",
     "visitante": "SUI",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 6,
@@ -69,7 +79,9 @@
     "mandante": "BRA",
     "visitante": "MAR",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 7,
@@ -81,7 +93,9 @@
     "mandante": "HAI",
     "visitante": "SCO",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 8,
@@ -93,7 +107,9 @@
     "mandante": "AUS",
     "visitante": "TUR",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 9,
@@ -105,7 +121,9 @@
     "mandante": "GER",
     "visitante": "CUW",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 10,
@@ -117,7 +135,9 @@
     "mandante": "NED",
     "visitante": "JPN",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 11,
@@ -129,7 +149,9 @@
     "mandante": "CIV",
     "visitante": "ECU",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 12,
@@ -141,7 +163,9 @@
     "mandante": "SWE",
     "visitante": "TUN",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 13,
@@ -153,7 +177,9 @@
     "mandante": "ESP",
     "visitante": "CPV",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 14,
@@ -165,7 +191,9 @@
     "mandante": "BEL",
     "visitante": "EGY",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 15,
@@ -177,7 +205,9 @@
     "mandante": "KSA",
     "visitante": "URU",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 16,
@@ -189,7 +219,9 @@
     "mandante": "IRN",
     "visitante": "NZL",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 17,
@@ -201,7 +233,9 @@
     "mandante": "FRA",
     "visitante": "SEN",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 18,
@@ -213,7 +247,9 @@
     "mandante": "IRQ",
     "visitante": "NOR",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 19,
@@ -225,7 +261,9 @@
     "mandante": "ARG",
     "visitante": "ALG",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 20,
@@ -237,7 +275,9 @@
     "mandante": "AUT",
     "visitante": "JOR",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 21,
@@ -249,7 +289,9 @@
     "mandante": "POR",
     "visitante": "COD",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 22,
@@ -261,7 +303,9 @@
     "mandante": "ENG",
     "visitante": "CRO",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 23,
@@ -273,7 +317,9 @@
     "mandante": "GHA",
     "visitante": "PAN",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 24,
@@ -285,7 +331,9 @@
     "mandante": "UZB",
     "visitante": "COL",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 25,
@@ -297,7 +345,9 @@
     "mandante": "CZE",
     "visitante": "RSA",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 26,
@@ -309,7 +359,9 @@
     "mandante": "SUI",
     "visitante": "BIH",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 27,
@@ -321,7 +373,9 @@
     "mandante": "CAN",
     "visitante": "QAT",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 28,
@@ -333,7 +387,9 @@
     "mandante": "MEX",
     "visitante": "KOR",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 29,
@@ -345,7 +401,9 @@
     "mandante": "USA",
     "visitante": "AUS",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 30,
@@ -357,7 +415,9 @@
     "mandante": "SCO",
     "visitante": "MAR",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 31,
@@ -369,7 +429,9 @@
     "mandante": "BRA",
     "visitante": "HAI",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 32,
@@ -381,7 +443,9 @@
     "mandante": "TUR",
     "visitante": "PAR",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 33,
@@ -393,7 +457,9 @@
     "mandante": "NED",
     "visitante": "SWE",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 34,
@@ -405,7 +471,9 @@
     "mandante": "GER",
     "visitante": "CIV",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 35,
@@ -417,7 +485,9 @@
     "mandante": "ECU",
     "visitante": "CUW",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 36,
@@ -429,7 +499,9 @@
     "mandante": "TUN",
     "visitante": "JPN",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 37,
@@ -441,7 +513,9 @@
     "mandante": "ESP",
     "visitante": "KSA",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 38,
@@ -453,7 +527,9 @@
     "mandante": "BEL",
     "visitante": "IRN",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 39,
@@ -465,7 +541,9 @@
     "mandante": "URU",
     "visitante": "CPV",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 40,
@@ -477,7 +555,9 @@
     "mandante": "NZL",
     "visitante": "EGY",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 41,
@@ -489,7 +569,9 @@
     "mandante": "ARG",
     "visitante": "AUT",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 42,
@@ -501,7 +583,9 @@
     "mandante": "FRA",
     "visitante": "IRQ",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 43,
@@ -513,7 +597,9 @@
     "mandante": "NOR",
     "visitante": "SEN",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 44,
@@ -525,7 +611,9 @@
     "mandante": "JOR",
     "visitante": "ALG",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 45,
@@ -537,7 +625,9 @@
     "mandante": "POR",
     "visitante": "UZB",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 46,
@@ -549,7 +639,9 @@
     "mandante": "ENG",
     "visitante": "GHA",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 47,
@@ -561,7 +653,9 @@
     "mandante": "PAN",
     "visitante": "CRO",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 48,
@@ -573,7 +667,9 @@
     "mandante": "COL",
     "visitante": "COD",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 49,
@@ -585,7 +681,9 @@
     "mandante": "SUI",
     "visitante": "CAN",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 50,
@@ -597,7 +695,9 @@
     "mandante": "BIH",
     "visitante": "QAT",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 51,
@@ -609,7 +709,9 @@
     "mandante": "SCO",
     "visitante": "BRA",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 52,
@@ -621,7 +723,9 @@
     "mandante": "MAR",
     "visitante": "HAI",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 53,
@@ -633,7 +737,9 @@
     "mandante": "CZE",
     "visitante": "MEX",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 54,
@@ -645,7 +751,9 @@
     "mandante": "RSA",
     "visitante": "KOR",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 55,
@@ -657,7 +765,9 @@
     "mandante": "ECU",
     "visitante": "GER",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 56,
@@ -669,7 +779,9 @@
     "mandante": "CUW",
     "visitante": "CIV",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 57,
@@ -681,7 +793,9 @@
     "mandante": "JPN",
     "visitante": "SWE",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 58,
@@ -693,7 +807,9 @@
     "mandante": "TUN",
     "visitante": "NED",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 59,
@@ -705,7 +821,9 @@
     "mandante": "TUR",
     "visitante": "USA",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 60,
@@ -717,7 +835,9 @@
     "mandante": "PAR",
     "visitante": "AUS",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 61,
@@ -729,7 +849,9 @@
     "mandante": "NOR",
     "visitante": "FRA",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 62,
@@ -741,7 +863,9 @@
     "mandante": "SEN",
     "visitante": "IRQ",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 63,
@@ -753,7 +877,9 @@
     "mandante": "CPV",
     "visitante": "KSA",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 64,
@@ -765,7 +891,9 @@
     "mandante": "URU",
     "visitante": "ESP",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 65,
@@ -777,7 +905,9 @@
     "mandante": "EGY",
     "visitante": "IRN",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 66,
@@ -789,7 +919,9 @@
     "mandante": "NZL",
     "visitante": "BEL",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 67,
@@ -801,7 +933,9 @@
     "mandante": "PAN",
     "visitante": "ENG",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 68,
@@ -813,7 +947,9 @@
     "mandante": "CRO",
     "visitante": "GHA",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 69,
@@ -825,7 +961,9 @@
     "mandante": "COL",
     "visitante": "POR",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 70,
@@ -837,7 +975,9 @@
     "mandante": "COD",
     "visitante": "UZB",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 71,
@@ -849,7 +989,9 @@
     "mandante": "ALG",
     "visitante": "AUT",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 72,
@@ -861,7 +1003,9 @@
     "mandante": "JOR",
     "visitante": "ARG",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 73,
@@ -873,7 +1017,9 @@
     "mandante": "RSA",
     "visitante": "CAN",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 74,
@@ -885,7 +1031,9 @@
     "mandante": "BRA",
     "visitante": "JPN",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 75,
@@ -897,7 +1045,9 @@
     "mandante": "GER",
     "visitante": "PAR",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 76,
@@ -909,7 +1059,9 @@
     "mandante": "NED",
     "visitante": "MAR",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 77,
@@ -921,7 +1073,9 @@
     "mandante": "CIV",
     "visitante": "NOR",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 78,
@@ -933,7 +1087,9 @@
     "mandante": "FRA",
     "visitante": "SWE",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 79,
@@ -945,7 +1101,9 @@
     "mandante": "MEX",
     "visitante": "ECU",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 80,
@@ -957,7 +1115,9 @@
     "mandante": "ENG",
     "visitante": "COD",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 81,
@@ -969,7 +1129,9 @@
     "mandante": "BEL",
     "visitante": "SEN",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 82,
@@ -981,7 +1143,9 @@
     "mandante": "USA",
     "visitante": "BIH",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 83,
@@ -993,7 +1157,9 @@
     "mandante": "ESP",
     "visitante": "AUT",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 84,
@@ -1005,7 +1171,9 @@
     "mandante": "POR",
     "visitante": "CRO",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 85,
@@ -1017,7 +1185,9 @@
     "mandante": "SUI",
     "visitante": "ALG",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 86,
@@ -1029,7 +1199,9 @@
     "mandante": "AUS",
     "visitante": "EGY",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 87,
@@ -1041,7 +1213,9 @@
     "mandante": "ARG",
     "visitante": "CPV",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 88,
@@ -1053,7 +1227,9 @@
     "mandante": "COL",
     "visitante": "GHA",
     "descricaoMandante": null,
-    "descricaoVisitante": null
+    "descricaoVisitante": null,
+    "origemMandante": null,
+    "origemVisitante": null
   },
   {
     "numero": 89,
@@ -1065,7 +1241,15 @@
     "mandante": null,
     "visitante": null,
     "descricaoMandante": "Venc. Segundafase 3",
-    "descricaoVisitante": "Venc. Segundafase 4"
+    "descricaoVisitante": "Venc. Segundafase 4",
+    "origemMandante": {
+      "rotulo": "Segundafase 3",
+      "tipo": "Vencedor"
+    },
+    "origemVisitante": {
+      "rotulo": "Segundafase 4",
+      "tipo": "Vencedor"
+    }
   },
   {
     "numero": 90,
@@ -1077,7 +1261,15 @@
     "mandante": null,
     "visitante": null,
     "descricaoMandante": "Venc. Segundafase 1",
-    "descricaoVisitante": "Venc. Segundafase 2"
+    "descricaoVisitante": "Venc. Segundafase 2",
+    "origemMandante": {
+      "rotulo": "Segundafase 1",
+      "tipo": "Vencedor"
+    },
+    "origemVisitante": {
+      "rotulo": "Segundafase 2",
+      "tipo": "Vencedor"
+    }
   },
   {
     "numero": 91,
@@ -1089,7 +1281,15 @@
     "mandante": null,
     "visitante": null,
     "descricaoMandante": "Venc. Segundafase 9",
-    "descricaoVisitante": "Venc. Segundafase 10"
+    "descricaoVisitante": "Venc. Segundafase 10",
+    "origemMandante": {
+      "rotulo": "Segundafase 9",
+      "tipo": "Vencedor"
+    },
+    "origemVisitante": {
+      "rotulo": "Segundafase 10",
+      "tipo": "Vencedor"
+    }
   },
   {
     "numero": 92,
@@ -1101,7 +1301,15 @@
     "mandante": null,
     "visitante": null,
     "descricaoMandante": "Venc. Segundafase 11",
-    "descricaoVisitante": "Venc. Segundafase 12"
+    "descricaoVisitante": "Venc. Segundafase 12",
+    "origemMandante": {
+      "rotulo": "Segundafase 11",
+      "tipo": "Vencedor"
+    },
+    "origemVisitante": {
+      "rotulo": "Segundafase 12",
+      "tipo": "Vencedor"
+    }
   },
   {
     "numero": 93,
@@ -1113,7 +1321,15 @@
     "mandante": null,
     "visitante": null,
     "descricaoMandante": "Venc. Segundafase 5",
-    "descricaoVisitante": "Venc. Segundafase 6"
+    "descricaoVisitante": "Venc. Segundafase 6",
+    "origemMandante": {
+      "rotulo": "Segundafase 5",
+      "tipo": "Vencedor"
+    },
+    "origemVisitante": {
+      "rotulo": "Segundafase 6",
+      "tipo": "Vencedor"
+    }
   },
   {
     "numero": 94,
@@ -1125,7 +1341,15 @@
     "mandante": null,
     "visitante": null,
     "descricaoMandante": "Venc. Segundafase 7",
-    "descricaoVisitante": "Venc. Segundafase 8"
+    "descricaoVisitante": "Venc. Segundafase 8",
+    "origemMandante": {
+      "rotulo": "Segundafase 7",
+      "tipo": "Vencedor"
+    },
+    "origemVisitante": {
+      "rotulo": "Segundafase 8",
+      "tipo": "Vencedor"
+    }
   },
   {
     "numero": 95,
@@ -1137,7 +1361,15 @@
     "mandante": null,
     "visitante": null,
     "descricaoMandante": "Venc. Segundafase 13",
-    "descricaoVisitante": "Venc. Segundafase 14"
+    "descricaoVisitante": "Venc. Segundafase 14",
+    "origemMandante": {
+      "rotulo": "Segundafase 13",
+      "tipo": "Vencedor"
+    },
+    "origemVisitante": {
+      "rotulo": "Segundafase 14",
+      "tipo": "Vencedor"
+    }
   },
   {
     "numero": 96,
@@ -1149,7 +1381,15 @@
     "mandante": null,
     "visitante": null,
     "descricaoMandante": "Venc. Segundafase 15",
-    "descricaoVisitante": "Venc. Segundafase 16"
+    "descricaoVisitante": "Venc. Segundafase 16",
+    "origemMandante": {
+      "rotulo": "Segundafase 15",
+      "tipo": "Vencedor"
+    },
+    "origemVisitante": {
+      "rotulo": "Segundafase 16",
+      "tipo": "Vencedor"
+    }
   },
   {
     "numero": 97,
@@ -1161,7 +1401,15 @@
     "mandante": null,
     "visitante": null,
     "descricaoMandante": "Venc. Oitavas 1",
-    "descricaoVisitante": "Venc. Oitavas 2"
+    "descricaoVisitante": "Venc. Oitavas 2",
+    "origemMandante": {
+      "rotulo": "Oitavas 1",
+      "tipo": "Vencedor"
+    },
+    "origemVisitante": {
+      "rotulo": "Oitavas 2",
+      "tipo": "Vencedor"
+    }
   },
   {
     "numero": 98,
@@ -1173,7 +1421,15 @@
     "mandante": null,
     "visitante": null,
     "descricaoMandante": "Venc. Oitavas 3",
-    "descricaoVisitante": "Venc. Oitavas 4"
+    "descricaoVisitante": "Venc. Oitavas 4",
+    "origemMandante": {
+      "rotulo": "Oitavas 3",
+      "tipo": "Vencedor"
+    },
+    "origemVisitante": {
+      "rotulo": "Oitavas 4",
+      "tipo": "Vencedor"
+    }
   },
   {
     "numero": 99,
@@ -1185,7 +1441,15 @@
     "mandante": null,
     "visitante": null,
     "descricaoMandante": "Venc. Oitavas 5",
-    "descricaoVisitante": "Venc. Oitavas 6"
+    "descricaoVisitante": "Venc. Oitavas 6",
+    "origemMandante": {
+      "rotulo": "Oitavas 5",
+      "tipo": "Vencedor"
+    },
+    "origemVisitante": {
+      "rotulo": "Oitavas 6",
+      "tipo": "Vencedor"
+    }
   },
   {
     "numero": 100,
@@ -1197,7 +1461,15 @@
     "mandante": null,
     "visitante": null,
     "descricaoMandante": "Venc. Oitavas 7",
-    "descricaoVisitante": "Venc. Oitavas 8"
+    "descricaoVisitante": "Venc. Oitavas 8",
+    "origemMandante": {
+      "rotulo": "Oitavas 7",
+      "tipo": "Vencedor"
+    },
+    "origemVisitante": {
+      "rotulo": "Oitavas 8",
+      "tipo": "Vencedor"
+    }
   },
   {
     "numero": 101,
@@ -1209,7 +1481,15 @@
     "mandante": null,
     "visitante": null,
     "descricaoMandante": "Venc. Quartas 1",
-    "descricaoVisitante": "Venc. Quartas 2"
+    "descricaoVisitante": "Venc. Quartas 2",
+    "origemMandante": {
+      "rotulo": "Quartas 1",
+      "tipo": "Vencedor"
+    },
+    "origemVisitante": {
+      "rotulo": "Quartas 2",
+      "tipo": "Vencedor"
+    }
   },
   {
     "numero": 102,
@@ -1221,7 +1501,15 @@
     "mandante": null,
     "visitante": null,
     "descricaoMandante": "Venc. Quartas 3",
-    "descricaoVisitante": "Venc. Quartas 4"
+    "descricaoVisitante": "Venc. Quartas 4",
+    "origemMandante": {
+      "rotulo": "Quartas 3",
+      "tipo": "Vencedor"
+    },
+    "origemVisitante": {
+      "rotulo": "Quartas 4",
+      "tipo": "Vencedor"
+    }
   },
   {
     "numero": 103,
@@ -1233,7 +1521,15 @@
     "mandante": null,
     "visitante": null,
     "descricaoMandante": "Perd. Semifinal 1",
-    "descricaoVisitante": "Perd. Semifinal 2"
+    "descricaoVisitante": "Perd. Semifinal 2",
+    "origemMandante": {
+      "rotulo": "Semifinal 1",
+      "tipo": "Perdedor"
+    },
+    "origemVisitante": {
+      "rotulo": "Semifinal 2",
+      "tipo": "Perdedor"
+    }
   },
   {
     "numero": 104,
@@ -1245,6 +1541,14 @@
     "mandante": null,
     "visitante": null,
     "descricaoMandante": "Venc. Semifinal 1",
-    "descricaoVisitante": "Venc. Semifinal 2"
+    "descricaoVisitante": "Venc. Semifinal 2",
+    "origemMandante": {
+      "rotulo": "Semifinal 1",
+      "tipo": "Vencedor"
+    },
+    "origemVisitante": {
+      "rotulo": "Semifinal 2",
+      "tipo": "Vencedor"
+    }
   }
 ]

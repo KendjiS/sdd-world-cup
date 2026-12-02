@@ -1,5 +1,6 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Logging.Abstractions;
 using PortalCopa26.Data;
 using PortalCopa26.Data.Seed;
@@ -28,6 +29,17 @@ internal sealed class BancoDeTeste : IAsyncDisposable
         return banco;
     }
 
+    /// <summary>Banco com o esquema criado e sem nenhum dado (para testar a própria carga).</summary>
+    public static async Task<BancoDeTeste> CriarVazioAsync()
+    {
+        var banco = new BancoDeTeste(Path.Combine(Path.GetTempPath(), $"portalcopa-teste-{Guid.NewGuid():N}.db"));
+
+        await using var contexto = banco.CriarContexto();
+        await contexto.Database.EnsureCreatedAsync();
+
+        return banco;
+    }
+
     public PortalCopaDbContext CriarContexto() =>
         new(new DbContextOptionsBuilder<PortalCopaDbContext>().UseSqlite($"Data Source={_caminho}").Options);
 
@@ -50,6 +62,10 @@ internal sealed class BancoDeTeste : IAsyncDisposable
     /// <summary>Serviço do ranking FIFA (página Ranking) sobre o mesmo arquivo.</summary>
     public RankingFifaService CriarRanking() => new(new FabricaDeContextos(this));
 
+    /// <summary>Serviço do mata-mata (páginas Fase2 e Oitavas); com <paramref name="interceptor"/>, para simular falhas.</summary>
+    public MataMataService CriarMataMata(IInterceptor? interceptor = null) =>
+        new(interceptor is null ? new FabricaDeContextos(this) : new FabricaComInterceptor(this, interceptor), new MataMataGravacaoLock());
+
     public ValueTask DisposeAsync()
     {
         SqliteConnection.ClearAllPools();
@@ -67,6 +83,17 @@ internal sealed class BancoDeTeste : IAsyncDisposable
         }
 
         return ValueTask.CompletedTask;
+    }
+
+    private sealed class FabricaComInterceptor(BancoDeTeste banco, IInterceptor interceptor) : IDbContextFactory<PortalCopaDbContext>
+    {
+        public PortalCopaDbContext CreateDbContext() => new(new DbContextOptionsBuilder<PortalCopaDbContext>()
+            .UseSqlite($"Data Source={banco._caminho}")
+            .AddInterceptors(interceptor)
+            .Options);
+
+        public Task<PortalCopaDbContext> CreateDbContextAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult(CreateDbContext());
     }
 
     private sealed class FabricaDeContextos(BancoDeTeste banco) : IDbContextFactory<PortalCopaDbContext>

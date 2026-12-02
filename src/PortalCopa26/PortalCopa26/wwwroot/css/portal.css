@@ -145,6 +145,7 @@ a {
 }
 
 .badge-next { background: rgba(34, 197, 94, 0.1); color: var(--pc-green); }
+.badge-done { background: rgba(122, 156, 192, 0.08); color: var(--pc-txt-muted); }
 .badge-group { background: rgba(0, 100, 200, 0.12); color: var(--pc-blue-lt); }
 .badge-gold { background: rgba(245, 166, 35, 0.12); color: var(--pc-gold); }
 

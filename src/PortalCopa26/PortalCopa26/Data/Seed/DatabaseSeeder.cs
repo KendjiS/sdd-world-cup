@@ -12,14 +12,15 @@ namespace PortalCopa26.Data.Seed;
 /// A única exceção é o complemento de elencos (<see cref="CompletarElencosAsync"/>), que roda
 /// em todo início e só insere complementos ausentes ou remove jogadores gerados.
 /// </summary>
-public class DatabaseSeeder(ILogger<DatabaseSeeder> logger)
+public class DatabaseSeeder(ILogger<DatabaseSeeder> logger, string? seedDirectory = null)
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
         Converters = { new JsonStringEnumConverter() }
     };
 
-    private readonly string _seedDirectory = Path.Combine(AppContext.BaseDirectory, "Data", "Seed");
+    /// <summary>Pasta dos JSON de seed; por padrão, <c>Data/Seed</c> ao lado da aplicação (outra pasta só em testes).</summary>
+    private readonly string _seedDirectory = seedDirectory ?? Path.Combine(AppContext.BaseDirectory, "Data", "Seed");
 
     public async Task SeedAsync(PortalCopaDbContext context, CancellationToken cancellationToken = default)
     {
@@ -29,7 +30,11 @@ public class DatabaseSeeder(ILogger<DatabaseSeeder> logger)
         carregadas += await SeedTableAsync(context.Grupos, "grupos.json", SeedGruposAsync, context, cancellationToken);
         carregadas += await SeedTableAsync(context.Selecoes, "selecoes.json", SeedSelecoesAsync, context, cancellationToken);
         carregadas += await SeedTableAsync(context.Estadios, "estadios.json", SeedEstadiosAsync, context, cancellationToken);
-        carregadas += await SeedTableAsync(context.Jogos, "jogos.json", SeedJogosAsync, context, cancellationToken);
+        var jogos = await LerAsync<JogoSeed>("jogos.json", cancellationToken);
+        carregadas += await SeedTableAsync(context.Jogos, "jogos.json", (c, _, ct) => SeedJogosAsync(c, jogos, ct), context, cancellationToken);
+        carregadas += await SeedJogosSegundaFase(context, jogos, cancellationToken);
+        carregadas += await SeedJogosOitavas(context, jogos, cancellationToken);
+        carregadas += await SeedJogosFasesFinaisAsync(context, jogos, cancellationToken);
         carregadas += await SeedTableAsync(context.Jogadores, "jogadores.json", SeedJogadoresAsync, context, cancellationToken);
         carregadas += await SeedTableAsync(context.RankingFifa, "ranking.json", SeedRankingAsync, context, cancellationToken);
         carregadas += await CompletarElencosAsync(context, "jogadores_complementares.json", cancellationToken);
@@ -193,28 +198,135 @@ public class DatabaseSeeder(ILogger<DatabaseSeeder> logger)
         return dados.Count;
     }
 
-    private async Task<int> SeedJogosAsync(PortalCopaDbContext context, string arquivo, CancellationToken ct)
+    /// <summary>Jogos da fase de grupos (só com a tabela Jogos vazia). O mata-mata tem etapas próprias.</summary>
+    private static async Task<int> SeedJogosAsync(PortalCopaDbContext context, IReadOnlyList<JogoSeed> jogos, CancellationToken ct)
     {
-        var dados = await LerAsync<JogoSeed>(arquivo, ct);
-        var grupos = await context.Grupos.ToDictionaryAsync(g => g.Codigo, g => g.Id, ct);
-        var selecoes = await context.Selecoes.ToDictionaryAsync(s => s.CodigoFifa, s => s.Id, ct);
-        var estadios = await context.Estadios.ToDictionaryAsync(e => e.Cidade, e => e.Id, ct);
-
-        context.Jogos.AddRange(dados.Select(d => new Jogo
-        {
-            Numero = d.Numero,
-            Fase = d.Fase,
-            Rotulo = d.Rotulo,
-            DataHoraUtc = d.DataHoraUtc.UtcDateTime,
-            GrupoId = d.Grupo is null ? null : Resolver(grupos, d.Grupo, "grupo"),
-            EstadioId = Resolver(estadios, d.CidadeEstadio, "estádio"),
-            SelecaoMandanteId = d.Mandante is null ? null : Resolver(selecoes, d.Mandante, "seleção"),
-            SelecaoVisitanteId = d.Visitante is null ? null : Resolver(selecoes, d.Visitante, "seleção"),
-            DescricaoMandante = d.DescricaoMandante,
-            DescricaoVisitante = d.DescricaoVisitante
-        }));
+        var dados = jogos.Where(j => j.Fase == Fase.Grupos).OrderBy(j => j.Numero).ToList();
+        var mapas = await MapasJogoAsync(context, ct);
+        context.Jogos.AddRange(dados.Select(d => NovoJogo(d, mapas)));
         return dados.Count;
     }
+
+    /// <summary>
+    /// Garante os 16 jogos da Segunda Fase (fonte: copa2026_Jogos_Segunda_fase.txt, via jogos.json).
+    /// Roda em todo início: insere os ausentes por número e nunca altera os existentes.
+    /// </summary>
+    /// <returns>1 se algum jogo foi inserido; 0 caso contrário.</returns>
+    private Task<int> SeedJogosSegundaFase(PortalCopaDbContext context, IReadOnlyList<JogoSeed> jogos, CancellationToken ct) =>
+        InserirJogosAusentesAsync(context, jogos, [Fase.SegundaFase], "Segunda Fase", ct);
+
+    /// <summary>
+    /// Garante os 8 jogos das Oitavas (fonte: copa2026_jogos_oitavas.txt, via jogos.json) e grava, nas vagas
+    /// ainda sem vínculo, a referência ao jogo de origem. Nenhuma seleção é gravada nas Oitavas.
+    /// </summary>
+    /// <returns>1 se algum jogo foi inserido ou vinculado; 0 caso contrário.</returns>
+    private async Task<int> SeedJogosOitavas(PortalCopaDbContext context, IReadOnlyList<JogoSeed> jogos, CancellationToken ct)
+    {
+        var inseridos = await InserirJogosAusentesAsync(context, jogos, [Fase.Oitavas], "Oitavas", ct);
+
+        var idPorRotulo = await context.Jogos
+            .Where(j => j.Rotulo != null)
+            .ToDictionaryAsync(j => j.Rotulo!, j => j.Id, ct);
+        var dadosPorNumero = jogos.Where(j => j.Fase == Fase.Oitavas).ToDictionary(j => j.Numero);
+        var oitavas = await context.Jogos.Where(j => j.Fase == Fase.Oitavas).ToListAsync(ct);
+
+        var vinculados = 0;
+        foreach (var jogo in oitavas)
+        {
+            var dados = dadosPorNumero[jogo.Numero];
+            if (jogo.JogoOrigemMandanteId is null && dados.OrigemMandante is { } origemM)
+            {
+                jogo.JogoOrigemMandanteId = Resolver(idPorRotulo, origemM.Rotulo, "jogo de origem");
+                jogo.TipoVagaMandante = origemM.Tipo;
+                vinculados++;
+            }
+
+            if (jogo.JogoOrigemVisitanteId is null && dados.OrigemVisitante is { } origemV)
+            {
+                jogo.JogoOrigemVisitanteId = Resolver(idPorRotulo, origemV.Rotulo, "jogo de origem");
+                jogo.TipoVagaVisitante = origemV.Tipo;
+                vinculados++;
+            }
+        }
+
+        await context.SaveChangesAsync(ct);
+        context.ChangeTracker.Clear();
+
+        if (vinculados == 0)
+        {
+            logger.LogInformation("Seed vínculos das Oitavas: já gravados, nada alterado.");
+        }
+        else
+        {
+            logger.LogInformation("Seed vínculos das Oitavas: {Vinculados} vagas vinculadas aos jogos de origem.", vinculados);
+        }
+
+        return inseridos == 1 || vinculados > 0 ? 1 : 0;
+    }
+
+    /// <summary>Quartas, semifinais, 3º lugar e final ausentes, ainda sem vínculos de origem.</summary>
+    private Task<int> SeedJogosFasesFinaisAsync(PortalCopaDbContext context, IReadOnlyList<JogoSeed> jogos, CancellationToken ct) =>
+        InserirJogosAusentesAsync(context, jogos, [Fase.Quartas, Fase.Semifinal, Fase.TerceiroLugar, Fase.Final], "fases finais", ct);
+
+    /// <summary>
+    /// Insere, em ordem de número, os jogos das <paramref name="fases"/> ausentes no banco. Um número já
+    /// existente com outra fase ou outro rótulo indica banco inconsistente com as fontes e interrompe a carga.
+    /// </summary>
+    private async Task<int> InserirJogosAusentesAsync(
+        PortalCopaDbContext context, IReadOnlyList<JogoSeed> jogos, Fase[] fases, string descricao, CancellationToken ct)
+    {
+        var dados = jogos.Where(j => fases.Contains(j.Fase)).OrderBy(j => j.Numero).ToList();
+        var numeros = dados.Select(d => d.Numero).ToList();
+        var existentes = await context.Jogos
+            .Where(j => numeros.Contains(j.Numero))
+            .Select(j => new { j.Numero, j.Fase, j.Rotulo })
+            .ToDictionaryAsync(j => j.Numero, ct);
+
+        foreach (var d in dados.Where(d => existentes.ContainsKey(d.Numero)))
+        {
+            var atual = existentes[d.Numero];
+            if (atual.Fase != d.Fase || atual.Rotulo != d.Rotulo)
+            {
+                throw new InvalidOperationException(
+                    $"Seed: o jogo {d.Numero} no banco é '{atual.Rotulo}' ({atual.Fase}), mas nas fontes é '{d.Rotulo}' ({d.Fase}).");
+            }
+        }
+
+        var ausentes = dados.Where(d => !existentes.ContainsKey(d.Numero)).ToList();
+        if (ausentes.Count == 0)
+        {
+            logger.LogInformation("Seed jogos {Descricao}: já carregados, nada alterado.", descricao);
+            return 0;
+        }
+
+        var mapas = await MapasJogoAsync(context, ct);
+        context.Jogos.AddRange(ausentes.Select(d => NovoJogo(d, mapas)));
+        await context.SaveChangesAsync(ct);
+        context.ChangeTracker.Clear();
+
+        logger.LogInformation("Seed jogos {Descricao}: {Total} jogos inseridos.", descricao, ausentes.Count);
+        return 1;
+    }
+
+    private static async Task<MapasJogo> MapasJogoAsync(PortalCopaDbContext context, CancellationToken ct) => new(
+        await context.Grupos.ToDictionaryAsync(g => g.Codigo, g => g.Id, ct),
+        await context.Selecoes.ToDictionaryAsync(s => s.CodigoFifa, s => s.Id, ct),
+        await context.Estadios.ToDictionaryAsync(e => e.Cidade, e => e.Id, ct));
+
+    /// <summary>Jogo a partir do seed, sem vínculos de origem (gravados por <see cref="SeedJogosOitavas"/>).</summary>
+    private static Jogo NovoJogo(JogoSeed d, MapasJogo mapas) => new()
+    {
+        Numero = d.Numero,
+        Fase = d.Fase,
+        Rotulo = d.Rotulo,
+        DataHoraUtc = d.DataHoraUtc.UtcDateTime,
+        GrupoId = d.Grupo is null ? null : Resolver(mapas.Grupos, d.Grupo, "grupo"),
+        EstadioId = Resolver(mapas.Estadios, d.CidadeEstadio, "estádio"),
+        SelecaoMandanteId = d.Mandante is null ? null : Resolver(mapas.Selecoes, d.Mandante, "seleção"),
+        SelecaoVisitanteId = d.Visitante is null ? null : Resolver(mapas.Selecoes, d.Visitante, "seleção"),
+        DescricaoMandante = d.DescricaoMandante,
+        DescricaoVisitante = d.DescricaoVisitante
+    };
 
     private async Task<int> SeedJogadoresAsync(PortalCopaDbContext context, string arquivo, CancellationToken ct)
     {
@@ -269,7 +381,17 @@ public class DatabaseSeeder(ILogger<DatabaseSeeder> logger)
         string? Mandante,
         string? Visitante,
         string? DescricaoMandante,
-        string? DescricaoVisitante);
+        string? DescricaoVisitante,
+        OrigemSeed? OrigemMandante = null,
+        OrigemSeed? OrigemVisitante = null);
+
+    /// <summary>Vaga definida por outro jogo: rótulo do jogo de origem e tipo (vencedor ou perdedor).</summary>
+    private sealed record OrigemSeed(string Rotulo, TipoVaga Tipo);
+
+    private sealed record MapasJogo(
+        Dictionary<string, int> Grupos,
+        Dictionary<string, int> Selecoes,
+        Dictionary<string, int> Estadios);
 
     /// <summary>Jogador de <c>jogadores.json</c> ou de <c>jogadores_complementares.json</c>.</summary>
     private sealed record JogadorSeed(

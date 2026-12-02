@@ -1,0 +1,175 @@
+@* Página de uma fase do mata-mata (layout de ../prototipo/jogos.html): jogos por dia, confrontos resolvidos
+   pelos jogos de origem e registro do resultado oficial. Usada por Fase2.razor e Oitavas.razor. *@
+@using System.Globalization
+@using PortalCopa26.Models
+@using PortalCopa26.Models.Dtos
+@using PortalCopa26.Services
+@using PortalCopa26.Services.MataMata
+@inject IMataMataService MataMataService
+@inject ILogger<FaseMataMataPagina> Logger
+
+<PageTitle>@Titulo — PortalCopa26</PageTitle>
+
+<div class="pc-page">
+    <div class="pc-page-header">
+        <h1>@Titulo</h1>
+        <p>@Resumo()</p>
+    </div>
+
+    @if (erroGravacao)
+    {
+        <div class="alert alert-danger" role="alert">@MensagensMataMata.FalhaGravacao</div>
+    }
+
+    @if (erroCarga)
+    {
+        <p class="pc-empty" role="alert">Não foi possível carregar os jogos. Recarregue a página para tentar novamente.</p>
+    }
+    else if (dias is null)
+    {
+        <p class="pc-empty" role="status">Carregando jogos…</p>
+    }
+    else if (dias.Count == 0)
+    {
+        <p class="pc-empty">Nenhum jogo encontrado.</p>
+    }
+    else
+    {
+        @foreach (var dia in dias)
+        {
+            <div class="pc-day-group">
+                <JogosDataHeader Data="dia.Data" Quantidade="dia.Jogos.Count" />
+
+                <div class="pc-game-list">
+                    @foreach (var jogo in dia.Jogos)
+                    {
+                        @if (jogoEditandoId == jogo.Id)
+                        {
+                            <JogoMataMataEditor @key="jogo.Id"
+                                                Jogo="jogo"
+                                                Salvando="gravando"
+                                                OnSalvar="AoSalvarResultadoAsync"
+                                                OnCancelar="CancelarEdicao" />
+                        }
+                        else
+                        {
+                            <JogoCard @key="jogo.Id"
+                                      Jogo="jogo.Resumo"
+                                      Selo="@(jogo.TemResultado ? "Encerrado" : "Agendado")"
+                                      SeloClasse="@(jogo.TemResultado ? "badge-done" : "badge-next")"
+                                      Placar="@Placar(jogo)"
+                                      LadoVencedor="jogo.LadoVencedor">
+                                @if (jogo.DecididoNosPenaltis)
+                                {
+                                    <div class="game-time">Pênaltis @jogo.PenaltisMandante : @jogo.PenaltisVisitante</div>
+                                }
+                                @if (jogo.Editavel)
+                                {
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-portal mt-1"
+                                            disabled="@(gravando || jogoEditandoId is not null)"
+                                            aria-label="@($"Informar resultado: {jogo.Resumo.Mandante.Nome} x {jogo.Resumo.Visitante.Nome}")"
+                                            @onclick="() => IniciarEdicao(jogo.Id)">Informar resultado</button>
+                                }
+                            </JogoCard>
+                        }
+                    }
+                </div>
+            </div>
+        }
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public Fase Fase { get; set; }
+
+    /// <summary>Título da página e da aba (ex.: "Segunda Fase").</summary>
+    [Parameter, EditorRequired]
+    public string Titulo { get; set; } = string.Empty;
+
+    private IReadOnlyList<DiaJogosMataMataDto>? dias;
+    private bool erroCarga;
+    private int? jogoEditandoId;
+    private bool gravando;
+    private bool erroGravacao;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // No prerender só o cabeçalho é exibido; os dados são lidos uma única vez, já no circuito interativo.
+        if (!RendererInfo.IsInteractive)
+        {
+            return;
+        }
+
+        try
+        {
+            dias = await MataMataService.ObterFaseAsync(Fase);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Falha ao carregar os jogos da fase {Fase}.", Fase);
+            erroCarga = true;
+        }
+    }
+
+    private void IniciarEdicao(int jogoId)
+    {
+        erroGravacao = false;
+        jogoEditandoId = jogoId;
+    }
+
+    private void CancelarEdicao() => jogoEditandoId = null;
+
+    /// <summary>
+    /// Grava o resultado e recarrega a fase a partir dos resultados oficiais. Se a gravação falhar, a página
+    /// mantém o placar anterior e o editor aberto.
+    /// </summary>
+    private async Task AoSalvarResultadoAsync(ResultadoMataMataArgs args)
+    {
+        gravando = true;
+        erroGravacao = false;
+
+        try
+        {
+            await MataMataService.SalvarResultadoAsync(
+                args.JogoId, args.GolsMandante, args.GolsVisitante, args.PenaltisMandante, args.PenaltisVisitante);
+            dias = await MataMataService.ObterFaseAsync(Fase);
+            jogoEditandoId = null;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Falha ao gravar o resultado do jogo {JogoId}.", args.JogoId);
+            erroGravacao = true;
+        }
+        finally
+        {
+            gravando = false;
+        }
+    }
+
+    private static string Placar(JogoMataMataDto jogo) =>
+        jogo.TemResultado
+            ? string.Create(CultureInfo.InvariantCulture, $"{jogo.GolsMandante} : {jogo.GolsVisitante}")
+            : "— : —";
+
+    /// <summary>Ex.: "16 partidas · 28 de junho a 3 de julho de 2026 · horários de Brasília" ou "8 partidas · 4 a 7 de julho de 2026 · …".</summary>
+    private string Resumo()
+    {
+        if (dias is null || dias.Count == 0)
+        {
+            return "Horários de Brasília";
+        }
+
+        var total = dias.Sum(d => d.Jogos.Count);
+        var primeiro = dias[0].Data;
+        var ultimo = dias[^1].Data;
+        var periodo = primeiro == ultimo
+            ? FormatoPtBr.DiaMes(primeiro)
+            : primeiro.Month == ultimo.Month
+                ? $"{primeiro.Day} a {FormatoPtBr.DiaMes(ultimo)}"
+                : $"{FormatoPtBr.DiaMes(primeiro)} a {FormatoPtBr.DiaMes(ultimo)}";
+
+        return $"{total} {(total == 1 ? "partida" : "partidas")} · {periodo} de {ultimo.Year} · horários de Brasília";
+    }
+}

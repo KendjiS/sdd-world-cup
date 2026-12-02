@@ -304,6 +304,16 @@ def lado_do_confronto(texto: str, origem: str) -> tuple[str | None, str | None]:
     return codigo_selecao(texto, origem), None
 
 
+def origem_da_vaga(descricao: str | None) -> dict | None:
+    """'Venc. Segundafase 1' -> {'rotulo': 'Segundafase 1', 'tipo': 'Vencedor'}; texto sem prefixo -> None."""
+    if descricao is None:
+        return None
+    m = re.match(r"^(Venc|Perd)\.\s+(.+)$", descricao)
+    if not m:
+        return None
+    return {"rotulo": m.group(2), "tipo": "Vencedor" if m.group(1) == "Venc" else "Perdedor"}
+
+
 def ler_jogos_mata_mata(fontes: Path, estadios: list[dict]) -> list[dict]:
     jogos: list[dict] = []
     for arquivo, fase in ARQUIVOS_MATA_MATA:
@@ -621,6 +631,8 @@ def gerar(prototipo: Path, saida: Path) -> None:
                 "visitante": j["visitante"],
                 "descricaoMandante": j["descricaoMandante"],
                 "descricaoVisitante": j["descricaoVisitante"],
+                "origemMandante": origem_da_vaga(j["descricaoMandante"]),
+                "origemVisitante": origem_da_vaga(j["descricaoVisitante"]),
             }
         )
 
@@ -650,6 +662,16 @@ def gerar(prototipo: Path, saida: Path) -> None:
     exigir(all(j["mandante"] is None and j["visitante"] is None
                for j in jogos if j["fase"] not in ("Grupos", "SegundaFase")),
            "Jogos após a Segunda Fase devem usar descrições de vaga")
+    rotulos = {j["rotulo"] for j in jogos if j["rotulo"]}
+    for j in jogos:
+        for lado in ("origemMandante", "origemVisitante"):
+            origem = j[lado]
+            exigir(origem is None or origem["rotulo"] in rotulos,
+                   f"{j['rotulo']}: jogo de origem '{origem and origem['rotulo']}' não existe")
+    origens_oitavas = [j[lado]["rotulo"] for j in jogos if j["fase"] == "Oitavas"
+                       for lado in ("origemMandante", "origemVisitante")]
+    exigir(sorted(origens_oitavas) == sorted(j["rotulo"] for j in segunda),
+           "Cada jogo da Segunda Fase deve alimentar exatamente uma vaga das Oitavas")
     exigir({j["selecao"] for j in jogadores} == participantes, "Nem todas as seleções têm elenco")
     elenco_final: dict[str, int] = {}
     for j in jogadores + complementos:

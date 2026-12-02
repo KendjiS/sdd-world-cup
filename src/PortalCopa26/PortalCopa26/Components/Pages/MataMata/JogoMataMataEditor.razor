@@ -1,0 +1,171 @@
+@* Editor do resultado oficial de um jogo eliminatório: gols (com prorrogação) e, no empate, pênaltis.
+   Valida com as mesmas regras do serviço antes de chamar OnSalvar; a gravação e a recarga ficam com o pai. *@
+@using System.Globalization
+@using PortalCopa26.Models.Dtos
+@using PortalCopa26.Services
+@using PortalCopa26.Services.MataMata
+
+<article class="mm-editor" aria-label="@($"Resultado de {Mandante.Nome} x {Visitante.Nome}")">
+    <div class="mm-editor-cabecalho">
+        <span class="badge badge-gold">@Jogo.Resumo.Rotulo</span>
+        <span class="mm-editor-meta">@FormatoPtBr.Hora(Jogo.Resumo.DataHoraBrasilia) · @Jogo.Resumo.Estadio.Nome · @Jogo.Resumo.Estadio.Cidade</span>
+    </div>
+
+    @Linha("Gols (com prorrogação)", "g", textoGolsMandante, textoGolsVisitante,
+        v => textoGolsMandante = v, v => textoGolsVisitante = v)
+
+    @if (EmpateNosGols)
+    {
+        @Linha("Pênaltis", "p", textoPenMandante, textoPenVisitante,
+            v => textoPenMandante = v, v => textoPenVisitante = v)
+    }
+
+    @if (mensagemErro is not null)
+    {
+        <div class="mm-editor-erro" role="alert">@mensagemErro</div>
+    }
+
+    <div class="mm-editor-acoes">
+        <button type="button" class="btn btn-sm btn-primary" disabled="@Salvando" @onclick="SalvarAsync">Salvar</button>
+        <button type="button" class="btn btn-sm btn-outline-portal" disabled="@Salvando" @onclick="Limpar">Limpar</button>
+        <button type="button" class="btn btn-sm btn-outline-portal" disabled="@Salvando" @onclick="() => OnCancelar.InvokeAsync()">Cancelar</button>
+    </div>
+    <p class="mm-editor-aviso">Alterar o vencedor remove os resultados das fases seguintes que dependem deste jogo.</p>
+</article>
+
+@code {
+    [Parameter, EditorRequired]
+    public JogoMataMataDto Jogo { get; set; } = default!;
+
+    /// <summary>Verdadeiro enquanto a gravação do pai está em andamento.</summary>
+    [Parameter]
+    public bool Salvando { get; set; }
+
+    [Parameter]
+    public EventCallback<ResultadoMataMataArgs> OnSalvar { get; set; }
+
+    [Parameter]
+    public EventCallback OnCancelar { get; set; }
+
+    private string textoGolsMandante = string.Empty;
+    private string textoGolsVisitante = string.Empty;
+    private string textoPenMandante = string.Empty;
+    private string textoPenVisitante = string.Empty;
+    private string? mensagemErro;
+
+    private LadoJogoDto Mandante => Jogo.Resumo.Mandante;
+    private LadoJogoDto Visitante => Jogo.Resumo.Visitante;
+
+    /// <summary>Os dois gols preenchidos, válidos e iguais: os pênaltis passam a ser exigidos.</summary>
+    private bool EmpateNosGols =>
+        Ler(textoGolsMandante, out var gm) && Ler(textoGolsVisitante, out var gv) && gm is not null && gm == gv;
+
+    protected override void OnInitialized()
+    {
+        textoGolsMandante = Formatar(Jogo.GolsMandante);
+        textoGolsVisitante = Formatar(Jogo.GolsVisitante);
+        textoPenMandante = Formatar(Jogo.PenaltisMandante);
+        textoPenVisitante = Formatar(Jogo.PenaltisVisitante);
+    }
+
+    private RenderFragment Linha(
+        string titulo, string sufixo, string valorMandante, string valorVisitante,
+        Action<string> definirMandante, Action<string> definirVisitante) => __builder =>
+    {
+        <div class="mm-editor-linha">
+            <div class="mm-editor-lado">
+                @if (Mandante.Definido)
+                {
+                    <BandeiraSelecao CodigoFifa="@(Mandante.CodigoFifa!)" Nome="@Mandante.Nome" Tamanho="xs" />
+                }
+                <span class="mm-editor-nome">@Mandante.Nome</span>
+            </div>
+            <div class="mm-editor-campos">
+                <span class="mm-editor-titulo">@titulo</span>
+                <div class="d-flex align-items-center gap-1">
+                    <input type="text"
+                           id="@($"mm-{Jogo.Id}-{sufixo}-m")"
+                           class="form-control form-control-sm mm-campo @(Ler(valorMandante, out _) ? null : "is-invalid")"
+                           inputmode="numeric" maxlength="2" autocomplete="off" placeholder="–"
+                           aria-label="@($"{titulo}: {Mandante.Nome}")"
+                           disabled="@Salvando"
+                           value="@valorMandante"
+                           @oninput="e => AoDigitar(definirMandante, e.Value?.ToString())" />
+                    <span aria-hidden="true">x</span>
+                    <input type="text"
+                           id="@($"mm-{Jogo.Id}-{sufixo}-v")"
+                           class="form-control form-control-sm mm-campo @(Ler(valorVisitante, out _) ? null : "is-invalid")"
+                           inputmode="numeric" maxlength="2" autocomplete="off" placeholder="–"
+                           aria-label="@($"{titulo}: {Visitante.Nome}")"
+                           disabled="@Salvando"
+                           value="@valorVisitante"
+                           @oninput="e => AoDigitar(definirVisitante, e.Value?.ToString())" />
+                </div>
+            </div>
+            <div class="mm-editor-lado mm-editor-visitante">
+                <span class="mm-editor-nome">@Visitante.Nome</span>
+                @if (Visitante.Definido)
+                {
+                    <BandeiraSelecao CodigoFifa="@(Visitante.CodigoFifa!)" Nome="@Visitante.Nome" Tamanho="xs" />
+                }
+            </div>
+        </div>
+    };
+
+    private void AoDigitar(Action<string> definir, string? texto)
+    {
+        definir(texto ?? string.Empty);
+        // Durante a digitação só a faixa inválida é avisada; as demais regras, ao salvar.
+        var algumInvalido = new[] { textoGolsMandante, textoGolsVisitante, textoPenMandante, textoPenVisitante }
+            .Any(t => !Ler(t, out _));
+        mensagemErro = algumInvalido ? MensagensMataMata.Faixa : null;
+    }
+
+    private async Task SalvarAsync()
+    {
+        var empate = EmpateNosGols;
+        if (!Ler(textoGolsMandante, out var gm) | !Ler(textoGolsVisitante, out var gv)
+            | !Ler(empate ? textoPenMandante : string.Empty, out var pm) | !Ler(empate ? textoPenVisitante : string.Empty, out var pv))
+        {
+            mensagemErro = MensagensMataMata.Faixa;
+            return;
+        }
+
+        // Os pênaltis só valem no empate: fora dele, os campos ficam ocultos e são ignorados.
+        mensagemErro = MensagensMataMata.Validar(gm, gv, pm, pv);
+        if (mensagemErro is not null)
+        {
+            return;
+        }
+
+        await OnSalvar.InvokeAsync(new ResultadoMataMataArgs(Jogo.Id, gm, gv, pm, pv));
+    }
+
+    private void Limpar()
+    {
+        textoGolsMandante = textoGolsVisitante = textoPenMandante = textoPenVisitante = string.Empty;
+        mensagemErro = null;
+    }
+
+    /// <summary>Vazio vira nulo; inteiro de 0 a 30 vira valor; qualquer outro texto é inválido.</summary>
+    private static bool Ler(string texto, out int? valor)
+    {
+        valor = null;
+        var t = texto.Trim();
+        if (t.Length == 0)
+        {
+            return true;
+        }
+
+        if (int.TryParse(t, NumberStyles.None, CultureInfo.InvariantCulture, out var n)
+            && n is >= PlacarRegras.GolsMinimo and <= PlacarRegras.GolsMaximo)
+        {
+            valor = n;
+            return true;
+        }
+
+        return false;
+    }
+
+    private static string Formatar(int? valor) => valor?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
+}

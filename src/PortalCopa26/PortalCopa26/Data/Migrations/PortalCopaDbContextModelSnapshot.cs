@@ -139,7 +139,19 @@ namespace PortalCopa26.Data.Migrations
                     b.Property<int?>("GrupoId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("JogoOrigemMandanteId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("JogoOrigemVisitanteId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("Numero")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("PenaltisMandante")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("PenaltisVisitante")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Rotulo")
@@ -152,6 +164,14 @@ namespace PortalCopa26.Data.Migrations
                     b.Property<int?>("SelecaoVisitanteId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("TipoVagaMandante")
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TipoVagaVisitante")
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
 
                     b.HasIndex("DataHoraUtc");
@@ -160,6 +180,10 @@ namespace PortalCopa26.Data.Migrations
 
                     b.HasIndex("GrupoId");
 
+                    b.HasIndex("JogoOrigemMandanteId");
+
+                    b.HasIndex("JogoOrigemVisitanteId");
+
                     b.HasIndex("Numero")
                         .IsUnique();
 
@@ -167,7 +191,12 @@ namespace PortalCopa26.Data.Migrations
 
                     b.HasIndex("SelecaoVisitanteId");
 
-                    b.ToTable("Jogos", (string)null);
+                    b.ToTable("Jogos", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Jogos_OrigemMandante", "(JogoOrigemMandanteId IS NULL AND TipoVagaMandante IS NULL) OR (JogoOrigemMandanteId IS NOT NULL AND TipoVagaMandante IS NOT NULL AND SelecaoMandanteId IS NULL)");
+
+                            t.HasCheckConstraint("CK_Jogos_OrigemVisitante", "(JogoOrigemVisitanteId IS NULL AND TipoVagaVisitante IS NULL) OR (JogoOrigemVisitanteId IS NOT NULL AND TipoVagaVisitante IS NOT NULL AND SelecaoVisitanteId IS NULL)");
+                        });
                 });
 
             modelBuilder.Entity("PortalCopa26.Models.RankingFifa", b =>
@@ -313,6 +342,16 @@ namespace PortalCopa26.Data.Migrations
                         .HasForeignKey("GrupoId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("PortalCopa26.Models.Jogo", "JogoOrigemMandante")
+                        .WithMany()
+                        .HasForeignKey("JogoOrigemMandanteId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("PortalCopa26.Models.Jogo", "JogoOrigemVisitante")
+                        .WithMany()
+                        .HasForeignKey("JogoOrigemVisitanteId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("PortalCopa26.Models.Selecao", "SelecaoMandante")
                         .WithMany()
                         .HasForeignKey("SelecaoMandanteId")
@@ -326,6 +365,10 @@ namespace PortalCopa26.Data.Migrations
                     b.Navigation("Estadio");
 
                     b.Navigation("Grupo");
+
+                    b.Navigation("JogoOrigemMandante");
+
+                    b.Navigation("JogoOrigemVisitante");
 
                     b.Navigation("SelecaoMandante");
 
